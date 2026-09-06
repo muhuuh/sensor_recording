@@ -11,6 +11,78 @@ import numpy as np
 from PIL import Image
 
 
+def decode_pcm24(payload):
+    if len(payload) % 3:
+        raise ValueError('Truncated packed PCM24 sample')
+    b = np.frombuffer(payload, dtype=np.uint8).reshape(-1, 3).astype(np.int32)
+    values = b[:, 0] | (b[:, 1] << 8) | (b[:, 2] << 16)
+    return ((values ^ 0x800000) - 0x800000).astype(np.float64) / 8388608.0
+
+
+def validate_usb_audio(raw, expected, preview_dir=None):
+    """Stream the RODE WAV in small chunks; never normalize the listening copy."""
+    am = json.loads((raw / 'audio_usb_meta.json').read_text())
+    assert am['identity']['usb_id'] == '19f7:001c', 'Unexpected USB microphone identity'
+    assert am['sample_format'] == 'S24_3LE' and am['sample_rate_hz'] == 48000 and am['channels'] == 1, 'Unexpected USB recording configuration'
+    assert am.get('finalized_t_ns') and am.get('capture_errors_logged') is False, 'USB capture did not finalize without errors'
+    code = am.get('process_returncode')
+    assert code == 0 or (am.get('controller_requested_stop') and code in (1, -2)), 'Unclean USB recorder exit'
+    log = (raw / 'audio_usb_arecord.log').read_text(errors='replace')
+    assert not re.search(r'overrun|xrun|error|failed|suspend', log, re.I), 'USB capture errors in arecord log'
+    count_read = clips = longest_zero = trailing_zero = 0
+    total = squares = peak = 0.0
+    preview = None
+    try:
+        with wave.open(str(raw / 'audio_usb.wav'), 'rb') as w:
+            rate, count = w.getframerate(), w.getnframes()
+            assert w.getnchannels() == 1 and rate == 48000 and w.getsampwidth() == 3, 'Expected mono 48 kHz PCM24 RODE WAV'
+            assert count > 0 and (expected <= 0 or count / rate >= expected * .75), 'USB audio too short'
+            if preview_dir:
+                preview = wave.open(str(preview_dir / 'rode_listen_16bit.wav'), 'wb')
+                preview.setnchannels(1); preview.setsampwidth(2); preview.setframerate(rate)
+            while True:
+                payload = w.readframes(rate)
+                if not payload:
+                    break
+                x = decode_pcm24(payload)
+                count_read += len(x)
+                total += float(x.sum()); squares += float(x @ x)
+                peak = max(peak, float(np.abs(x).max()))
+                clips += int(np.count_nonzero(np.abs(x) >= .999))
+                zeros = x == 0
+                edges = np.flatnonzero(np.diff(np.r_[False, zeros, False].astype(np.int8)))
+                if len(edges):
+                    lengths = edges[1::2] - edges[::2]
+                    if edges[0] == 0:
+                        lengths[0] += trailing_zero
+                    longest_zero = max(longest_zero, int(lengths.max()))
+                    trailing_zero = int(lengths[-1]) if edges[-1] == len(x) else 0
+                else:
+                    trailing_zero = 0
+                if preview:
+                    preview.writeframes(np.clip(np.rint(x * 32768), -32768, 32767).astype('<i2').tobytes())
+            assert count_read == count, 'Truncated USB WAV payload'
+    finally:
+        if preview:
+            preview.close()
+    mean = total / count_read
+    ac_rms = float(np.sqrt(max(0, squares / count_read - mean**2)))
+    assert ac_rms > 1e-9, 'USB microphone is constant/silent'
+    assert longest_zero < 480, 'USB audio contains a zero-filled gap of at least 10 ms'
+    result = dict(status='needs_review' if clips else 'pass', seconds=round(count_read / 48000, 3),
+                  frames=count_read, channels=1, rate_hz=48000, sample_width_bytes=3,
+                  peak_dbfs=float(20 * np.log10(peak)) if peak else None,
+                  ac_rms=ac_rms, dc_mean=mean, clipped_samples=clips,
+                  longest_zero_run_samples=longest_zero, device=am['device'], identity=am['identity'],
+                  mixer_before=am.get('mixer_before'), audio_start_t_ns=am['audio_start_t_ns'],
+                  synchronization=am['synchronization'])
+    original = raw / 'audio_meta.json'
+    if original.exists():
+        i2s = json.loads(original.read_text())
+        result['launch_offset_from_i2s_s'] = (am['audio_start_t_ns'] - i2s['audio_start_t_ns']) / 1e9
+    return result
+
+
 
 def preparation_checks(raw, results, expected_seconds):
     """Additional broad sanity/log gates for a short pre-recording bench check."""
@@ -28,7 +100,7 @@ def preparation_checks(raw, results, expected_seconds):
                 problems.append(filename + ': missing/invalid ' + field)
             elif values[0] < low or (high is not None and values[1] > high) or (field == 'gas_res_ohm' and values[0] <= 0):
                 problems.append(filename + ': implausible ' + field)
-    for key in ('bme680.csv','scd4x.csv','pms5003.csv','thermal','camera','audio'):
+    for key in ('bme680.csv','scd4x.csv','pms5003.csv','thermal','camera','audio','audio_usb'):
         if results.get(key, {}).get('status') != 'pass':
             problems.append(key + ': basic stream check did not pass')
     for key in ('bme680.csv','scd4x.csv','pms5003.csv','thermal','camera'):
@@ -68,6 +140,7 @@ def main():
     ap.add_argument('--session-dir', type=Path, required=True)
     ap.add_argument('--out-dir', type=Path, required=True)
     ap.add_argument('--preparation', action='store_true', help='30-second readiness checks on the Pi; JSON only, no media previews')
+    ap.add_argument('--require-usb-audio', action='store_true', help='Require the additional RODE stream even if session metadata is missing its flag')
     args = ap.parse_args()
     raw, out = args.session_dir.resolve(), args.out_dir.resolve()
     if out == raw or raw in out.parents:
@@ -159,10 +232,21 @@ def main():
             notes.append('mic_listen_normalized.wav is a mono PCM16 listening derivative with DC removed and peak normalized; raw audio remains unchanged.')
     except Exception as e:
         results['audio'] = dict(status='fail', error=str(e)); failures.append('audio'); ac = None
+    usb_required = args.preparation or args.require_usb_audio or meta.get('sensors', {}).get('usb_audio', False)
+    if usb_required or (raw / 'audio_usb.wav').exists():
+        try:
+            results['audio_usb'] = validate_usb_audio(raw, expected, None if args.preparation else out)
+            if results['audio_usb']['status'] != 'pass':
+                quality_warnings.append('RODE USB audio contains clipped samples; review gain and source conditions.')
+            notes.append('Both microphones use independent clocks. Audio metadata records host launch times, not measured hardware sample synchronization or drift.')
+            if not args.preparation:
+                notes.append('rode_listen_16bit.wav retains original amplitude without normalization; raw 24-bit RODE audio remains unchanged.')
+        except Exception as e:
+            results['audio_usb'] = dict(status='fail', error=str(e)); failures.append('audio_usb')
     if args.preparation:
         readiness_problems = preparation_checks(raw, results, expected)
         failures.extend(readiness_problems)
-        notes.append('Preparation sanity check: zero particle readings and the unused silent audio channel are valid; calibration/framing are not established.')
+        notes.append('Seven-stream preparation: zero particles and the I2S unused silent channel are valid; RODE is mono. Calibration, robot acoustics and framing are not established.')
     report = dict(session=raw.name, raw_directory=str(raw), status='fail' if failures else ('needs_review' if quality_warnings else 'pass'),
                   scope='File integrity and basic live signal checks, not calibration or robot readiness',
                   expected_seconds=expected, streams=results, notes=notes, quality_warnings=quality_warnings, failed_streams=failures)

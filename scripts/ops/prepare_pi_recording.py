@@ -87,8 +87,8 @@ def validate_result(value, expected_run):
     if value.get('run_id')!=expected_run or value.get('validator_exit')!=0 or value.get('report',{}).get('status')!='pass':
         raise RuntimeError('Sensor preparation did not pass; inspect validation.json. No ready terminal opened.')
     streams=value['report'].get('streams',{})
-    if set(streams)!={'bme680.csv','scd4x.csv','pms5003.csv','thermal','camera','audio'} or any(v.get('status')!='pass' for v in streams.values()):
-        raise RuntimeError('Not all six sensor streams passed')
+    if set(streams)!={'bme680.csv','scd4x.csv','pms5003.csv','thermal','camera','audio','audio_usb'} or any(v.get('status')!='pass' for v in streams.values()):
+        raise RuntimeError('Not all seven sensor streams passed (both microphones are required)')
 
 
 def open_terminal(report_path):
@@ -141,7 +141,7 @@ def prepare(output, launch_terminal=True):
         save()
         if launch_terminal:
             report['terminal']=open_terminal(report_path);save()
-        print('READY FOR MANUAL RECORDING. All six basic stream checks passed.',flush=True)
+        print('READY FOR MANUAL RECORDING. All seven basic stream checks passed, including I2S and RODE USB.',flush=True)
         print('Test session on Pi: '+report['session'])
         print('Report: '+str(report_path))
         print(MANUAL_COMMAND)

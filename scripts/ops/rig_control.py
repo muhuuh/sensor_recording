@@ -136,6 +136,7 @@ def main():
         print('Started run:', result['run_id'], flush=True)
         print('Duration:', str(seconds) + ' seconds (automatic stop)' if seconds else 'until the Windows stop command', flush=True)
         print('Snapshots:', args.snapshot_interval, 'seconds; heartbeat: about 5 seconds.', flush=True)
+        print('Streams: BME680, SCD4x, thermal, PMS5003, camera, I2S mic and RODE USB mic.', flush=True)
         if args.action == 'health':
             print('Running a short saved health test; live output follows.', flush=True)
             if not remote('watch', stream=True, run_id=result['run_id']):

@@ -5,7 +5,7 @@ This project develops the existing Raspberry Pi sensor rig from the onion-cookin
 ## Start or resume a task
 
 1. Read this file and [MEMORY.md](MEMORY.md) at the start of every chat and after compaction when that context is missing.
-2. Read [plans/README.md](plans/README.md), then the backlog and matching scratchpad for the user's task. Resume the latest handoff; do not repeat completed work without a reason.
+2. Use the [README repository map](README.md#repository-map) to locate code and data. Read [plans/README.md](plans/README.md), then the backlog and matching scratchpad for the user's task. Resume the latest handoff; do not repeat completed work without a reason.
 3. Inspect the relevant current files/state. Distinguish recorded findings from live verification. Start with a short plan before editing.
 4. For a new substantial sub-project, create one backlog and one scratchpad from the templates below and add them to the plans index. Reuse the existing pair for follow-ups. A small related fix belongs in that pair, not a new set of documents.
 
@@ -29,11 +29,19 @@ Use the installed [prepare-pi-recording skill](C:/Users/valen/.codex/skills/prep
 
 The **only human operator guide** is [sensor_rig_restart_guide.md](docs/descriptions/sensor_rig_restart_guide.md). Maintain commands and human/Codex responsibilities there; do not create another SSH, hotspot or recording guide.
 
-- Preparation enables/verifies the saved hotspot, checks the Pi, runs a 30-second test with 10-second value snapshots, validates all six streams on the Pi, then opens PowerShell here for the human's manual start.
+- Preparation enables/verifies the saved hotspot, checks the Pi, runs a 30-second test with 10-second value snapshots, validates all seven streams (including I2S and RODE USB microphones) on the Pi, then opens PowerShell here for the human's manual start.
 - Preserve an existing recording. Inspect its identity/status before any stop, restart, network switch or maintenance.
 - `Ctrl+C` exits the live viewer; `stop` stops and saves. Raw recordings stay on the Pi unless transfer is requested; automatic preparation returns small validation reports only.
 - Keep existing SSH credentials, host verification, hotspot names and Pi installation paths. The Pi still uses `/home/valle/Documents/cooking_arm`; renaming this laptop project does not migrate the Pi.
 - A short successful capture establishes basic data health, not calibration, useful camera framing, sound quality or robot readiness. Record these remaining human checks explicitly.
+
+## Commands and robot microphone setup
+
+- [docs/README.md](docs/README.md) indexes the documentation. Maintain the scenario command reference inside the one operator guide; do not create a competing commands/SSH/recording guide. Keep one-off experiments in dated evidence/output and retire stale handoff instructions.
+- README owns the repository/script map. When adding or retiring a maintained script or document, update its map/index and callers; check links and preserve labelled historical evidence. Keep routine generated output ignored and promote only compact useful results into docs/evidence.
+- When the user says they are at/in front of the cooking robot and ready to set up the microphone, treat that as a request to execute the guide's **First cooking-robot recordings with the RODE microphone** procedure. Read the latest usb_microphone backlog/scratchpad and that section; inspect current connection, active recording, both device identities and gain. Preserve an active recording before any change. Ask only for physical conditions/actions needed for the next test.
+- Codex runs bounded labelled tests, checks levels/clipping/errors, compares ventilation/cooking samples, explicitly adjusts RODE gain between runs and records the chosen settings. Human handles permitted mounting, fan/heat/machine operation and listening. The helper measures recordings and applies requested settings; it does not auto-detect the environment or automatically optimize gain/placement/DSP.
+- Normal prepare/start/health commands require all seven streams and preserve both microphone files. Normal start keeps the current RODE gain rather than resetting it to a home/robot preset; inspect/reapply the agreed gain explicitly after reconnect/reboot. Robot tuning is still required even though home integration passed.
 
 ## Work and handoff rules
 

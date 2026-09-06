@@ -1,0 +1,40 @@
+{
+  "date": "2026-09-06",
+  "standard_command": "python -X utf8 -B scripts/ops/prepare_pi_recording.py",
+  "run_id": "rig_20260906_171305_1b8cbe4f",
+  "session": "/home/valle/Documents/cooking_arm/logs/session_20260906_171306",
+  "status": "ready_for_manual_start",
+  "seven_stream_statuses": {
+    "bme680.csv": "pass",
+    "scd4x.csv": "pass",
+    "pms5003.csv": "pass",
+    "thermal": "pass",
+    "camera": "pass",
+    "audio": "pass",
+    "audio_usb": "pass"
+  },
+  "requested_seconds": 30,
+  "snapshot_interval_s": 10,
+  "validator_exit": 0,
+  "current_rode_gain_db": 12,
+  "raw_files_downloaded": false,
+  "experiment_started": false,
+  "hotspot_client_membership_verified": true,
+  "idle_after_test": true,
+  "manual_terminal": {
+    "pid": 19400,
+    "cwd": "C:\\Users\\valen\\Documents\\Code\\sensor_recording",
+    "ready": true,
+    "manual_command": "python scripts/ops/rig_control.py start --seconds 0 --snapshot-interval 10; if ($LASTEXITCODE -eq 0) { python scripts/ops/rig_control.py watch }"
+  },
+  "installation": {
+    "previous_sha256_verified_equal_local_and_both_pi_copies": "968faa9f54bcdb511cff01917c4161cabc8e238af473c190818ccb0357fc9ce8",
+    "installed_sha256": "9d577bce26e515ab4e655c1ba2b21a83874060cba2b59f05756bc16d9b533959",
+    "pi_backup_directory": "/home/valle/Documents/cooking_arm/control/backups/install_20260906_171243_8567f142"
+  },
+  "limits": [
+    "Home short test only; robot cooking/ventilation acoustic acceptance and full-cycle endurance pending.",
+    "Independent microphone clocks; host launch bounds are not sample synchronization or drift measurement.",
+    "Thermal about 0.97 Hz despite 4 Hz configured."
+  ]
+}

@@ -23,6 +23,8 @@ RECORDER = BASE / 'code/rasp_pi/record_session_pi.py'
 LEGACY = BASE / 'code/record_session_pi.py'
 PYTHON = BASE / '.venv/bin/python'
 KNOWN_HASHES = {'14dcf37026c1db402a7ce5436d18bb8d8bf00e8f9e4bb4e38cff1b864453c89c',
+                '968faa9f54bcdb511cff01917c4161cabc8e238af473c190818ccb0357fc9ce8',
+                '9d577bce26e515ab4e655c1ba2b21a83874060cba2b59f05756bc16d9b533959',
                 '2fc6ef29d7c07d9756d15a97aee59b1e5f3cb13c4f8a2ddc60a317a61b8be6bf'}
 
 
@@ -118,8 +120,30 @@ def check():
         details['snapshot_option_installed'] = '--snapshot_interval_s' in r.stdout
         if not details['snapshot_option_installed']:
             issues.append('Snapshot update required: run the Windows install command.')
+        details['dual_audio_installed'] = '--enable_usb_audio' in r.stdout
+        if not details['dual_audio_installed']:
+            issues.append('Second microphone update required: run the Windows install command.')
+        else:
+            try:
+                details['audio_devices'] = audio_devices()
+            except RuntimeError as exc:
+                issues.append(str(exc))
     details['issues'] = issues
     return details
+
+
+def audio_devices():
+    result = subprocess.run([str(PYTHON), str(RECORDER), '--audio_devices_json'],
+                            capture_output=True, text=True, timeout=12)
+    if result.returncode:
+        raise RuntimeError('Both microphones are required: ' + result.stderr.strip()[-700:])
+    try:
+        devices = json.loads(result.stdout)
+        if set(devices) != {'audio', 'audio_usb'}:
+            raise ValueError('Incomplete microphone identities')
+    except (ValueError, TypeError) as exc:
+        raise RuntimeError('Invalid microphone identity report') from exc
+    return devices
 
 
 def install(request):
@@ -150,17 +174,21 @@ def start(request):
         raise RuntimeError('tmux is missing; ask Codex to restore the existing setup.')
     require_idle()
     help_result = subprocess.run([str(PYTHON), str(RECORDER), '--help'], capture_output=True, text=True, timeout=12)
-    if help_result.returncode or '--snapshot_interval_s' not in help_result.stdout:
-        raise RuntimeError('Run the Windows install command once before starting with snapshots.')
+    if help_result.returncode or '--enable_usb_audio' not in help_result.stdout:
+        raise RuntimeError('Install the two-microphone recorder update before starting.')
+    devices = audio_devices()
+    if any(device['capture_status'] != 'closed' for device in devices.values()):
+        raise RuntimeError('A required microphone is busy; preserve the existing recording.')
     run_id = 'rig_' + time.strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:8]
     path = CONTROL / 'runs' / run_id; path.mkdir(parents=True)
     command = [str(PYTHON), '-u', str(RECORDER), '--seconds', str(seconds), '--out_root', str(LOGS),
                '--enable_pms', '--pms_port', '/dev/ttyUSB0', '--pms_baud', '9600',
-               '--enable_audio', '--arecord_device', 'hw:2,0', '--audio_channels', '2',
+               '--enable_audio', '--enable_usb_audio', '--arecord_device', devices['audio']['device'], '--audio_channels', '2',
                '--audio_active_channel', '0', '--audio_rate', '48000', '--audio_fmt', 'S32_LE',
                '--enable_camera', '--snapshot_interval_s', str(interval), '--log_level', 'INFO']
     state = {'run_id': run_id, 'kind': request.get('kind', 'recording'), 'seconds': seconds,
-             'snapshot_interval_s': interval, 'command': command}
+             'snapshot_interval_s': interval, 'command': command, 'audio_devices': devices,
+             'expected_streams': ['bme680.csv', 'scd4x.csv', 'pms5003.csv', 'thermal', 'camera', 'audio', 'audio_usb']}
     write_json(path / 'run.json', state)
     runner = r'''import json, subprocess, time, traceback
 from pathlib import Path

@@ -1,16 +1,16 @@
 # RODE VideoMic GO II: independent bench test
 
-Date: 2026-09-06. **Current verdict: USB capture works; the human confirmed very clear, loud speech at about 25 cm in the +12 dB repeat. Three samples clipped near 34 seconds, so a blanket no-clipping claim is not supported. Robot cooking/ventilation acceptance remains pending. Current home RODE gain is +12 dB.** This is a second microphone alongside the existing working SPH0645 I2S microphone. No sensor-recorder integration was performed.
+Date: 2026-09-06. **Historical standalone phase:** the later explicit integration request is complete; see [seven-stream verification](../2026-09-06-dual-audio/README.md). The results below retain their original standalone scope. **Current verdict: USB capture works; the human confirmed very clear, loud speech at about 25 cm in the +12 dB repeat. Three samples clipped near 34 seconds, so a blanket no-clipping claim is not supported. Robot cooking/ventilation acceptance remains pending. Current home RODE gain is +12 dB.** This is a second microphone alongside the existing working SPH0645 I2S microphone. No sensor-recorder integration was performed during this standalone phase.
 
 ## Latest human context and robot handoff
 
 The human listened to `rode_20260906T142829Z_controlled` and reported a very clear, loud voice from approximately 25 cm. The exact source of the short 34-second peak was not confirmed. The target use is a louder cooking robot with ventilation, with the directional mic aimed at the pot to capture cooking sounds. Home speech clarity does not accept that environment.
 
-The complete human/Codex procedure and commands are now in the **single [operator guide's first-robot section](../../descriptions/sensor_rig_restart_guide.md#first-cooking-robot-recordings-with-the-rode-microphone)**. It covers mounting/airflow, idle/ventilation/actuation/cooking comparisons, gain/headroom, hidden DSP state, original-amplitude listening, repeatability and acceptance before integration. It proposes an onsite 0 dB starting trial; **0 dB has not been selected or tested on the robot**. +12 dB remains the verified current home setting.
+The complete human/Codex procedure and commands are now in the **single [operator guide's first-robot section](../../descriptions/sensor_rig_restart_guide.md#first-cooking-robot-recordings-with-the-rode-microphone)**. It covers mounting/airflow, idle/ventilation/actuation/cooking comparisons, gain/headroom, hidden DSP state, original-amplitude listening, repeatability and onsite acoustic acceptance. The later integration is linked above. It proposes an onsite 0 dB starting trial; **0 dB has not been selected or tested on the robot**. +12 dB remains the verified current home setting.
 
 Maintained standalone helper: [Windows CLI](../../../scripts/ops/usb_microphone_test.py), [separate Pi payload](../../../rasp_pi/usb_microphone_probe.py). It identifies the RODE, rejects active sensor recording/busy capture, supports bounded 5-180 second tests with condition notes and optional explicit 0-24 dB gain, saves raw on the Pi, and optionally copies/hash-checks the derived preview. Clipping returns attention exit 2 even when arecord exited 0. This does not integrate a stream or change existing recorder code.
 
-Live helper verification: `rode_20260906T143946215467Z_helper_check`, 5 seconds of uncontrolled home background at the unchanged +12 dB. All basic checks and preview verification passed. This validates the helper's recording/metadata/preview path, not robot sound. [Report](../../../output/usb_microphone/rode_20260906T143946215467Z_helper_check/report.json), [preview verification](../../../output/usb_microphone/rode_20260906T143946215467Z_helper_check/preview_verification.json).
+Live helper verification: `rode_20260906T143946215467Z_helper_check`, 5 seconds of uncontrolled home background at the unchanged +12 dB. All basic checks and preview verification passed. This validates the helper's recording/metadata/preview path, not robot sound. Report: `output/usb_microphone/rode_20260906T143946215467Z_helper_check/report.json`, preview verification: `output/usb_microphone/rode_20260906T143946215467Z_helper_check/preview_verification.json`.
 
 ## Speech test and current gain
 
@@ -21,7 +21,7 @@ Live helper verification: `rode_20260906T143946215467Z_helper_check`, 5 seconds 
 - The original-amplitude 16-bit speech preview was downloaded and its SHA-256/format verified. Raw audio and its original report remain on the Pi under `logs/microphone_tests/rode_20260906T142226Z_controlled/`.
 - Human confirmed readiness for a repeat at +12 dB and later reported very clear/loud voice at approximately 25 cm. The late-transient source was not specified; repeat details follow.
 
-Evidence: [speech report](../../../output/microphone/2026-09-06/rode_20260906T142226Z_controlled/report.json), [preview and analysis verification](../../../output/microphone/2026-09-06/rode_20260906T142226Z_controlled/review.json), [speech listening preview](../../../output/microphone/2026-09-06/rode_20260906T142226Z_controlled/rode_listen_16bit.wav), [gain change](../../../output/microphone/2026-09-06/gain_adjustment_24_to_12.json), [gain-only comparison](../../../output/microphone/2026-09-06/gain_adjustment_verification.json).
+Evidence: speech report: `output/microphone/2026-09-06/rode_20260906T142226Z_controlled/report.json`, preview and analysis verification: `output/microphone/2026-09-06/rode_20260906T142226Z_controlled/review.json`, speech listening preview: `output/microphone/2026-09-06/rode_20260906T142226Z_controlled/rode_listen_16bit.wav`, gain change: `output/microphone/2026-09-06/gain_adjustment_24_to_12.json`, gain-only comparison: `output/microphone/2026-09-06/gain_adjustment_verification.json`.
 
 ### Repeat at +12 dB
 
@@ -31,9 +31,9 @@ The main louder section at 22-33 seconds peaked at -1.798 dBFS. Three samples re
 
 The 16-bit preview retained original amplitude and passed SHA-256/format verification on Windows. The human subsequently confirmed very clear/loud voice at about 25 cm. Whether the 33-35 second sounds were claps was not confirmed. The next gain/placement acceptance belongs at the real robot, using the procedure above rather than more uncontrolled home retests.
 
-Evidence: [repeat report](../../../output/microphone/2026-09-06/rode_20260906T142829Z_controlled/report.json), [preview verification and review](../../../output/microphone/2026-09-06/rode_20260906T142829Z_controlled/review.json), [repeat listening preview](../../../output/microphone/2026-09-06/rode_20260906T142829Z_controlled/rode_listen_16bit.wav), [final two-microphone idle check](../../../output/microphone/2026-09-06/after_speech_tests_setup_check.json).
+Evidence: repeat report: `output/microphone/2026-09-06/rode_20260906T142829Z_controlled/report.json`, preview verification and review: `output/microphone/2026-09-06/rode_20260906T142829Z_controlled/review.json`, repeat listening preview: `output/microphone/2026-09-06/rode_20260906T142829Z_controlled/rode_listen_16bit.wav`, final two-microphone idle check: `output/microphone/2026-09-06/after_speech_tests_setup_check.json`.
 
-## Current live findings
+## Live findings during the standalone tests
 
 - Windows reached `valle@cooking-pi` through the existing strict-host-checked SSH/Tailscale connection. Pi active Wi-Fi profile was `CookingRig-laptop`. No network change was needed. Windows hotspot client membership was not separately enumerated in this task.
 - USB device `19f7:001c`, product `RODE VideoMic GO II`, uses the installed `snd-usb-audio` driver. It advertised mono 48 kHz capture in `S24_3LE` (24-bit packed) and `S16_LE`.
@@ -55,7 +55,7 @@ Run ID: `rode_20260906T141603Z_baseline`, started 2026-09-06 at 14:16:03 UTC / 1
 | Completion | Capture endpoint closed; mixer unchanged; final rig check issues=[] and capture_pids=[]; both microphones available |
 | Windows preview | Full-length 16-bit conversion, original amplitude, no normalization/filtering; 2,880,044 bytes; SHA-256 matches Pi copy |
 
-These checks support basic capture integrity. They cannot establish natural sound, background hum/hiss, speech intelligibility, signal-to-noise ratio, cooking-source pickup, calibration or long-run reliability. No controlled sound sequence or human listening verdict has been confirmed. The existing I2S stream was not re-recorded and concurrent capture/full-rig load was not tested.
+These checks support basic capture integrity. They cannot establish natural sound, background hum/hiss, speech intelligibility, signal-to-noise ratio, cooking-source pickup, calibration or long-run reliability. For this initial quiet baseline, no controlled sound sequence or human listening verdict had been confirmed. The later speech review is recorded above. The existing I2S stream was not re-recorded in this standalone phase; the subsequent concurrent seven-stream test is linked at the top.
 
 Raw 24-bit WAV, arecord log, JSON report and derived preview remain on the Pi in:
 `/home/valle/Documents/cooking_arm/logs/microphone_tests/rode_20260906T141603Z_baseline/`
@@ -64,12 +64,14 @@ Only the derived listening WAV and compact reports were returned to Windows. Ori
 
 ## Evidence and next action
 
-- [USB, ALSA, mixer and connection inspection](../../../output/microphone/2026-09-06/inspection.json)
-- [Complete capture report and one-second levels](../../../output/microphone/2026-09-06/rode_20260906T141603Z_baseline/report.json)
-- [Preview hash/format verification](../../../output/microphone/2026-09-06/rode_20260906T141603Z_baseline/preview_verification.json)
-- [Listening preview at original amplitude](../../../output/microphone/2026-09-06/rode_20260906T141603Z_baseline/rode_listen_16bit.wav)
-- [Final idle/both-microphones setup check](../../../output/microphone/2026-09-06/final_setup_check.json)
+The `output/...` references below and above are local-only artifacts, intentionally excluded from Git. The dated results and run IDs in this document are the retained summary; a fresh clone does not contain listening previews or full probe logs.
+
+- USB, ALSA, mixer and connection inspection: `output/microphone/2026-09-06/inspection.json`
+- Complete capture report and one-second levels: `output/microphone/2026-09-06/rode_20260906T141603Z_baseline/report.json`
+- Preview hash/format verification: `output/microphone/2026-09-06/rode_20260906T141603Z_baseline/preview_verification.json`
+- Listening preview at original amplitude: `output/microphone/2026-09-06/rode_20260906T141603Z_baseline/rode_listen_16bit.wav`
+- Final idle/both-microphones setup check: `output/microphone/2026-09-06/final_setup_check.json`
 - [Task backlog](../../../plans/usb_microphone_backlog.md), [scratchpad and exact resume action](../../scratchpads/usb_microphone_scratchpad.md)
 - [Manufacturer user guide](https://rode.com/en-us/user-guides/videomic-go-ii): USB operation is class compliant; advertised high-resolution recording is 24-bit/48 kHz, matching the observed native capture mode.
 
-Next: at the real robot, follow the operator guide's labelled mounted baseline/ventilation/cooking tests. Choose gain and position from actual expected sounds, verify hidden DSP settings as needed and resolve clipping/headroom before accepting robot audio or planning integration. Do not repeat completed home tests without a new reason.
+Next: at the real robot, follow the operator guide's labelled mounted baseline/ventilation/cooking tests. Choose gain and position from actual expected sounds, verify hidden DSP settings as needed and resolve clipping/headroom before accepting robot audio. Standard recording integration is already complete, as linked above. Do not repeat completed home tests without a new reason.

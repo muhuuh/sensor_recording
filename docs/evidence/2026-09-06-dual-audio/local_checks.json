@@ -1,0 +1,41 @@
+{
+  "date": "2026-09-06",
+  "scope": "Final local checks for standard seven-stream recording integration; live Pi evidence is separate in verification.json and validation.json.",
+  "regression_tests": {
+    "command": "python -X utf8 -B -m unittest discover -s tests -v",
+    "tests": 38,
+    "status": "pass",
+    "execution": "Completed with existing user Python dependencies using approved ordinary user access; no packages installed."
+  },
+  "python_syntax": {
+    "status": "pass",
+    "files": [
+      "rasp_pi/record_session_pi.py",
+      "rasp_pi/rig_prepare_remote.py",
+      "rasp_pi/rig_remote_control.py",
+      "scripts/ops/check_rig_capture.py",
+      "scripts/ops/prepare_pi_recording.py",
+      "scripts/ops/rig_control.py",
+      "tests/test_dual_audio.py",
+      "tests/test_prepare_pi_recording.py",
+      "tests/test_rig_control.py"
+    ]
+  },
+  "operator_guide_powershell": {
+    "blocks": 13,
+    "parser_errors": [],
+    "commands_executed_by_check": false,
+    "status": "pass"
+  },
+  "recorder_sha256": "9d577bce26e515ab4e655c1ba2b21a83874060cba2b59f05756bc16d9b533959",
+  "documentation_links": {
+    "local_targets_checked": 130,
+    "anchors_checked": 17,
+    "errors": [],
+    "status": "pass"
+  },
+  "git_diff_check": {
+    "status": "pass",
+    "exit_code": 0
+  }
+}

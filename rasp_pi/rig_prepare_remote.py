@@ -73,6 +73,8 @@ def prepare_operation(request):
         state=json.loads((path/'run.json').read_text())
         if state['seconds'] != 30 or state['snapshot_interval_s'] != 10:
             raise RuntimeError('Preparation needs its exact 30-second, 10-second-snapshot test.')
+        if '--enable_usb_audio' not in state.get('command', []):
+            raise RuntimeError('Preparation run did not include the required RODE USB microphone.')
         session=completed(path)
         out=path/'preparation_validation'
         args=[str(PYTHON),'-','--session-dir',str(session),'--out-dir',str(out),'--preparation']

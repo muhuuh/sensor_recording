@@ -6,6 +6,8 @@ import json
 import logging
 import math
 import os
+import re
+import signal
 import struct
 import subprocess
 import time
@@ -285,13 +287,125 @@ def pms_read_frame(ser):
         return None
 
 
-def start_audio_arecord(out_wav: Path, seconds: int, device: str, rate: int, fmt: str, channels: int, logger: logging.Logger):
+def resolve_audio_devices(asound_root=Path('/proc/asound')):
+    """Identify both physical microphones, independent of ALSA card numbers."""
+    found = {}
+    for card in asound_root.glob('card[0-9]*'):
+        ident = (card / 'id').read_text().strip()
+        usb = (card / 'usbid').read_text().strip() if (card / 'usbid').exists() else None
+        if ident == 'sndrpigooglevoi':
+            key, model = 'audio', 'SPH0645 I2S / Google voiceHAT'
+        elif usb == '19f7:001c':
+            stream = (card / 'stream0').read_text()
+            if 'VideoMic GO II' not in stream:
+                raise RuntimeError('RODE USB product identity mismatch')
+            key, model = 'audio_usb', 'RODE VideoMic GO II'
+        else:
+            continue
+        if key in found:
+            raise RuntimeError('Multiple devices match ' + key + '; select the physical setup explicitly')
+        status_file = card / 'pcm0c/sub0/status'
+        status = status_file.read_text().strip() if status_file.exists() else 'unavailable'
+        found[key] = dict(device='hw:CARD=' + ident + ',DEV=0', card_id=ident,
+                          model=model, usb_id=usb, capture_status=status)
+    missing = {'audio', 'audio_usb'} - set(found)
+    if missing:
+        raise RuntimeError('Required microphone missing: ' + ', '.join(sorted(missing)))
+    return found
+
+
+def start_audio_arecord(out_wav: Path, seconds: int, device: str, rate: int, fmt: str, channels: int, logger: logging.Logger, stderr=None):
     cmd = ["arecord", "-D", device, f"-c{int(channels)}", "-r", str(rate), "-f", fmt, "-t", "wav"]
     if seconds > 0:
         cmd += ["-d", str(seconds)]
     cmd += [str(out_wav)]
     logger.info("Starting audio: %s", " ".join(cmd))
-    return subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=stderr or subprocess.DEVNULL)
+
+
+class AudioRecordings:
+    """Own and finalize only this session's independent audio subprocesses."""
+    def __init__(self, session_dir, logger):
+        self.session_dir, self.logger = session_dir, logger
+        self.streams = {}
+
+    def start(self, key, seconds, device, rate, fmt, channels, active_channel=0, identity=None):
+        meta = dict(audio_start_t_ns=now_ns(), launch_monotonic_ns=time.monotonic_ns(),
+                    sample_rate_hz=rate, channels=channels, active_channel=active_channel,
+                    sample_format=fmt, device=device, identity=identity,
+                    timing_basis='Host process-launch bounds, not hardware first-sample timestamps',
+                    synchronization='Independent device clock; no sample alignment or drift correction applied')
+        if key == 'audio_usb':
+            result = subprocess.run(['amixer', '-c', identity['card_id'], 'contents'],
+                                    capture_output=True, text=True, timeout=10)
+            meta['mixer_before'] = dict(exit_code=result.returncode, output=result.stdout + result.stderr)
+            meta['dsp_state'] = 'Internal pad/HPF/boost not exposed or verified; record commissioning context separately'
+        handle = (self.session_dir / (key + '_arecord.log')).open('w')
+        stream = dict(meta=meta, handle=handle, proc=None, finalized=False)
+        self.streams[key] = stream
+        self._save(key)
+        try:
+            stream['proc'] = start_audio_arecord(self.session_dir / (key + '.wav'), seconds,
+                                                device, rate, fmt, channels, self.logger, stderr=handle)
+            meta['launch_return_t_ns'] = now_ns()
+            self._save(key)
+        except BaseException:
+            self.close()
+            raise
+
+    def _save(self, key):
+        (self.session_dir / (key + '_meta.json')).write_text(
+            json.dumps(self.streams[key]['meta'], indent=2), encoding='utf-8')
+
+    def check_running(self):
+        for key, stream in self.streams.items():
+            if stream['proc'] is not None and stream['proc'].poll() is not None:
+                raise RuntimeError(key + ' capture exited before session end; inspect its arecord log')
+
+    def status(self):
+        parts = []
+        for key, stream in self.streams.items():
+            proc = stream['proc']
+            code = proc.poll() if proc else 'not started'
+            state = 'running' if proc and code is None else 'exited (' + str(code) + ')'
+            wav = self.session_dir / (key + '.wav')
+            size = ('%.2f MiB' % (wav.stat().st_size / 1024**2)) if wav.exists() else 'unavailable'
+            parts.append(('I2S' if key == 'audio' else 'RODE USB') + ': ' + state + ' | WAV=' + size)
+        return '; '.join(parts) or 'disabled / not started'
+
+    def close(self):
+        failures = []
+        for key, stream in self.streams.items():
+            if stream['finalized']:
+                continue
+            proc, meta = stream['proc'], stream['meta']
+            requested_stop = bool(proc and proc.poll() is None)
+            meta['stop_requested_t_ns'] = now_ns() if requested_stop else None
+            try:
+                if requested_stop:
+                    proc.send_signal(signal.SIGINT)
+                    proc.wait(timeout=8)
+                code = proc.poll() if proc else None
+                meta['process_returncode'] = code
+                meta['controller_requested_stop'] = requested_stop
+                acceptable = code == 0 or (requested_stop and code in (1, -signal.SIGINT))
+                if not acceptable:
+                    failures.append(key + ': unclean audio exit ' + str(code))
+            except Exception as exc:
+                failures.append(key + ': audio stop failed: ' + str(exc))
+                if proc and proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=5)
+            finally:
+                stream['handle'].close()
+                meta['finalized_t_ns'] = now_ns()
+                stream['finalized'] = True
+                log = (self.session_dir / (key + '_arecord.log')).read_text(errors='replace')
+                meta['capture_errors_logged'] = bool(re.search(r'overrun|xrun|error|failed|suspend', log, re.I))
+                if meta['capture_errors_logged']:
+                    failures.append(key + ': errors in arecord log')
+                self._save(key)
+        return failures
 
 
 class CameraCapture:
@@ -371,12 +485,15 @@ def main():
     # Audio
     p.add_argument("--enable_audio", action="store_true")
     # For SPH0645: use hw:2,0 with -c2 for the raw stereo stream (one channel will be silent by design)
-    p.add_argument("--arecord_device", default="hw:2,0")
+    p.add_argument("--arecord_device", default="hw:CARD=sndrpigooglevoi,DEV=0")
     p.add_argument("--audio_rate", type=int, default=48000)
     p.add_argument("--audio_fmt", default="S32_LE")
     p.add_argument("--audio_channels", type=int, default=2)
     # SPH0645: SEL->GND => active_channel=0 ; SEL->3V3 => active_channel=1
     p.add_argument("--audio_active_channel", type=int, default=0)
+
+    p.add_argument("--enable_usb_audio", action="store_true", help="Record the additional RODE USB microphone in audio_usb.wav")
+    p.add_argument("--audio_devices_json", action="store_true", help="Inspect identities of both required microphones and exit")
 
     # PMS5003
     p.add_argument("--enable_pms", action="store_true")
@@ -400,6 +517,17 @@ def main():
     args = p.parse_args()
     if not math.isfinite(args.snapshot_interval_s) or args.snapshot_interval_s < 0:
         p.error("--snapshot_interval_s must be a finite number >= 0")
+
+    if args.audio_devices_json:
+        print(json.dumps(resolve_audio_devices()))
+        return
+    audio_devices = resolve_audio_devices() if args.enable_usb_audio else {}
+    if args.enable_usb_audio:
+        for key, identity in audio_devices.items():
+            if identity['capture_status'] != 'closed':
+                raise RuntimeError(key + ' microphone is busy or unavailable; preserve existing recording')
+        if args.enable_audio:
+            args.arecord_device = audio_devices['audio']['device']
 
     out_root = Path(os.path.expanduser(args.out_root))
     out_root.mkdir(parents=True, exist_ok=True)
@@ -447,6 +575,7 @@ def main():
     cam = CameraCapture(logger) if args.enable_camera else None
 
     meta = {
+        "stream_schema_version": 2,
         "session_start_t_ns": start_t,
         "seconds": args.seconds,
         "snapshot_interval_s": args.snapshot_interval_s,
@@ -459,6 +588,7 @@ def main():
             "pms5003": bool(pms),
             "camera": bool(args.enable_camera),
             "audio": bool(args.enable_audio),
+            "usb_audio": bool(args.enable_usb_audio),
         },
         "live_stream": {
             "enabled": bool(live_stream_f),
@@ -485,26 +615,18 @@ def main():
                                 ["t_ns", "pm1_0_ugm3", "pm2_5_ugm3", "pm10_ugm3", "pm1_0_cf1", "pm2_5_cf1", "pm10_cf1"])
         logger.info("pms5003.csv opened")
 
-    audio_proc = None
-    if args.enable_audio:
-        audio_start = now_ns()
-        (session_dir / "audio_meta.json").write_text(json.dumps({
-            "audio_start_t_ns": audio_start,
-            "sample_rate_hz": args.audio_rate,
-            "channels": int(args.audio_channels),
-            "active_channel": int(args.audio_active_channel),
-            "sample_format": args.audio_fmt,
-            "device": args.arecord_device,
-        }, indent=2), encoding="utf-8")
-        audio_proc = start_audio_arecord(
-            session_dir / "audio.wav",
-            args.seconds,
-            args.arecord_device,
-            args.audio_rate,
-            args.audio_fmt,
-            args.audio_channels,
-            logger,
-        )
+    audio = AudioRecordings(session_dir, logger)
+    try:
+        if args.enable_audio:
+            audio.start('audio', args.seconds, args.arecord_device, args.audio_rate,
+                        args.audio_fmt, args.audio_channels, args.audio_active_channel,
+                        audio_devices.get('audio'))
+        if args.enable_usb_audio:
+            audio.start('audio_usb', args.seconds, audio_devices['audio_usb']['device'],
+                        48000, 'S24_3LE', 1, 0, audio_devices['audio_usb'])
+    except BaseException:
+        audio.close()
+        raise
 
     def period_ns(hz: float):
         return int(1e9 / hz) if hz and hz > 0 else None
@@ -540,6 +662,8 @@ def main():
             t = now_ns()
             if end_t is not None and t >= end_t:
                 break
+
+            audio.check_running()
 
             if bme and bme_w and bme_period and t >= next_bme:
                 try:
@@ -685,15 +809,7 @@ def main():
                         pass
 
             if args.snapshot_interval_s > 0 and time.monotonic() >= next_snapshot_at:
-                if audio_proc is None:
-                    audio_status = "disabled / not started"
-                else:
-                    returncode = audio_proc.poll()
-                    audio_status = "running" if returncode is None else f"exited ({returncode})"
-                    try:
-                        audio_status += f" | WAV={(session_dir / 'audio.wav').stat().st_size / (1024**2):.2f} MiB"
-                    except OSError:
-                        audio_status += " | WAV unavailable"
+                audio_status = audio.status()
                 logger.info("%s", format_sensor_snapshot(
                     latest_vals, last_seen_ns, stale_s, counts, now_ns(), audio_status))
                 next_snapshot_at = time.monotonic() + args.snapshot_interval_s
@@ -701,8 +817,14 @@ def main():
             time.sleep(0.002)
     except KeyboardInterrupt:
         logger.info("KeyboardInterrupt received -> stopping session...")
+    except Exception:
+        logger.exception("Recording failed; preserving the partial session")
+        raise
     finally:
         logger.info("=== RECORDING LOOP END ===")
+        audio_failures = audio.close()
+        for failure in audio_failures:
+            logger.error("%s", failure)
 
         for f in (bme_f, scd_f, pms_f):
             try:
@@ -734,14 +856,9 @@ def main():
             except Exception:
                 pass
 
-        if audio_proc and audio_proc.poll() is None:
-            try:
-                audio_proc.terminate()
-                audio_proc.wait(timeout=5)
-            except Exception:
-                pass
-
     logger.info("SUMMARY counts=%s errs=%s", counts, errs)
+    if audio_failures:
+        raise RuntimeError("Audio did not finalize cleanly: " + "; ".join(audio_failures))
     print(f"recorded raw session: {session_dir}")
 
 

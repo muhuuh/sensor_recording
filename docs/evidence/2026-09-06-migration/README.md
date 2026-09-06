@@ -1,5 +1,7 @@
 # Recording project migration - 2026-09-06
 
+This is the historical migration record. Fresh preparation was subsequently completed with both microphones: [seven-stream verification](../2026-09-06-dual-audio/README.md). Use the active backlog/scratchpad for the current handoff.
+
 The operator guide was already present in sensor_recording/docs/descriptions when inspected. Its old laptop paths and missing helper references were updated in place. The copied unrelated Afileon AGENTS/MEMORY content was replaced with this project's scope and continuity rules. The supplied Adaptive Sensoric Cooking DOCX was preserved unchanged.
 
 Twelve recording helper/test files were copied from the older cooking repository. Their initial byte hashes and the original destination file hashes are in [source_manifest.json](source_manifest.json). The new controller's fetch removes only its call to cooking's preprocessing CLI; complete-file hash checks, six-stream raw checks and preview generation remain. Focused regression tests cover transfer success and validation failure. No model/training code, historical bulk raw sessions or credentials were imported.
@@ -24,4 +26,4 @@ Original detailed records remain in the historical cooking repository under outp
 - [Verification summary and final helper hashes](verification.json) distinguish migrated files from the two deliberately adapted controller/test files.
 - No capture, raw download, network change, Pi installation change, new ready terminal, robot operation, Git initialization, commit or push was performed for this migration. The supplied research DOCX and historical source repository code remain intact.
 
-Next: use prepare-pi-recording from this project at the next session and verify a fresh pass/terminal handover, then complete human observation and company/robot tests in the [active backlog](../../../plans/rig_readiness_backlog.md). Detailed handoff: [working scratchpad](../../scratchpads/rig_readiness_scratchpad.md).
+The migration's next step, fresh preparation in this project, was subsequently completed in the seven-stream test linked above. Human observation and company/robot tests remain in the [active backlog](../../../plans/rig_readiness_backlog.md). Current handoff: [working scratchpad](../../scratchpads/rig_readiness_scratchpad.md).

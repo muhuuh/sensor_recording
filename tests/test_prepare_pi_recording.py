@@ -15,7 +15,7 @@ import check_rig_capture as checker
 
 
 def good_streams():
-    streams={key:dict(status='pass',max_gap_s=2) for key in ('bme680.csv','scd4x.csv','pms5003.csv','thermal','camera','audio')}
+    streams={key:dict(status='pass',max_gap_s=2) for key in ('bme680.csv','scd4x.csv','pms5003.csv','thermal','camera','audio','audio_usb')}
     streams['bme680.csv']['ranges']={'temp_c':[20,21],'rh_pct':[40,41],'pressure_hpa':[999,1000],'gas_res_ohm':[1000,2000]}
     streams['scd4x.csv']['ranges']={'temp_c':[20,21],'rh_pct':[40,41],'co2_ppm':[500,510]}
     streams['pms5003.csv']['ranges']={key:[0,0] for key in ('pm1_0_ugm3','pm2_5_ugm3','pm10_ugm3','pm1_0_cf1','pm2_5_cf1','pm10_cf1')}

@@ -1,61 +1,38 @@
-# Second USB microphone scratchpad
+# USB microphone and all-sensor recording scratchpad
 
 Updated: 2026-09-06
-Status: home clarity verified; first-robot procedure/helper ready, onsite acceptance pending
-Backlog: [priorities and checklist](../../plans/usb_microphone_backlog.md)
-
-## Goal and scope
-- Test the newly attached RODE VideoMic GO II through USB-C to USB on the Pi. It is an additional microphone; the already working GPIO/I2S microphone stays connected and configured.
-- Establish independent connection and recording quality before any sensor-recorder integration.
+Status: seven-stream integration verified at home; onsite robot acoustic acceptance pending
+Backlog: [priorities](../../plans/usb_microphone_backlog.md)
 
 ## Current handoff
-- Human listened to the +12 dB repeat and confirmed **very clear, loud voice at approximately 25 cm**. The mic must ultimately capture pot/cooking sounds inside a louder ventilated robot; we are still at home. The exact short clipped source was not confirmed and robot acceptance is not inferred from voice clarity.
-- The new current entry point is [operator guide: first cooking-robot recordings](../descriptions/sensor_rig_restart_guide.md#first-cooking-robot-recordings-with-the-rode-microphone). It is the only human guide. Maintained CLI is `scripts/ops/usb_microphone_test.py inspect` / `record --seconds ... --label ... --notes ... [--gain-db 0..24] [--preview]`; its separate readable payload is rasp_pi/usb_microphone_probe.py. Do not use the earlier output-folder one-off probes as the operational entry point.
-- Next onsite: inspect idle rig; human records permitted mount/distance/angle/fan/recipe settings. Try 0 dB initially on the robot (proposal, not applied at home), compare idle/ventilation/actuation/cooking at fixed gain/position, tune placement then gain/pad as evidence requires, listen, repeat and record 180-second candidate. Current actual home gain remains +12 dB. DSP pad/HPF/boost and reconnect persistence remain unverified.
-- Preserve existing I2S/recorder. Raw stays on Pi, optional explicit --preview copies only derived audio and verifies hash. Exit 2 means failed file/signal check including clipping; exit 0 is basic integrity only. This foreground bounded diagnostic is not the tmux recorder; interruptions may leave partial files.
+- Normal prepare/start/health now record **both microphones plus the other five streams**. The original I2S file remains audio.wav; RODE is audio_usb.wav in the same session. Standard start requires both by verified identities. Do not return to six-stream defaults or replace I2S with RODE.
+- Latest live standard preparation: rig_20260906_171305_1b8cbe4f, session_20260906_171306, all seven streams pass, validator exit 0, ready terminal PID 19400 at creation. Raw stayed on Pi; no indefinite experiment was started. [Integration evidence](../evidence/2026-09-06-dual-audio/README.md).
+- Actual home RODE gain remains **+12 dB**. Human approved clear/loud voice at about 25 cm in an earlier speech sample. That sample's three clipped samples near 34 seconds remain documented; this does not invalidate the newer zero-clipping background test or prove robot acoustic suitability.
+- When the user says **we are at the robot and ready to set up the mic**, follow AGENTS and the [operator guide's first-robot procedure](../descriptions/sensor_rig_restart_guide.md#first-cooking-robot-recordings-with-the-rode-microphone). Inspect live connection/recording/device/gain state; human supplies mounting/operating/listening input; Codex runs labelled tests and explicitly adjusts settings between runs. Then validate the chosen robot setting with standard seven-stream preparation.
+- Start onsite with a proposed 0 dB trial, not an automatic reset/preset. Compare mounted idle, ventilation, permitted actuation and cooking at fixed gain/position; improve pot audibility through placement and isolation, tune gain/pad for headroom, listen, repeat and test 180 seconds. Save actual accepted settings and limits in dated evidence and link here. No robot acoustics or long-run/clock alignment acceptance yet.
 
-## Speech-test detail retained for context
-- Latest: user confirmed repeat readiness; run `rode_20260906T142829Z_controlled` captured 45 seconds at verified +12 dB. Integrity passed, but three full-scale samples appeared in second 34. Main louder section 22-33 seconds peaked at -1.798 dBFS. Preview hash/format verified and displayed; final rig check issues=[], capture_pids=[], both microphones available. Strict no-clipping still fails.
-- First speech test `rode_20260906T142226Z_controlled` at +24 dB captured 45 seconds. Integrity passed, but 40 full-scale samples appeared in seconds 42-43; main louder section 11-36 seconds peaked at -2.185 dBFS. The two performances are not a calibrated gain-only A/B comparison.
-- RODE-only gain is now **+12 dB**, changed from +24 dB at 14:25:27 UTC. The guarded one-off set_rode_gain.py verified idle device/USB identity; gain_adjustment_verification.json confirms other exposed mixer values unchanged. Do not rerun that adjustment script; it requires the original +24 dB state. No recorder/I2S changes or integration.
-- Human later confirmed very clear/loud voice at approximately 25 cm. The late-peak source was not specified. Continue robot-specific testing onsite; the earlier home listening/readiness requests are resolved.
-- If a further human test is needed and readiness is confirmed, use `python -X utf8 -B output/microphone/2026-09-06/capture_probe.py --seconds 45 --label controlled` with ordinary SSH access, then announce recording after the started event. The 45-second duration accommodates the Windows tool's roughly 10-second initial yield. Capture reports actual mixer values. Preserve unique raw Pi run, fetch/hash-check only its derived preview, and obtain human listening acceptance.
-- Latest artifacts: output/microphone/2026-09-06/rode_20260906T142829Z_controlled/{report.json,review.json,rode_listen_16bit.wav}; after_speech_tests_setup_check.json and both gain adjustment reports in the parent directory. Earlier controlled run retained. See [current evidence](../evidence/2026-09-06-usb-microphone/README.md).
+## Documentation and commands
+- [docs index](../README.md) routes users to one operator guide and its scenario command reference. Do not create a second command manual.
+- Normal full preparation: `python -X utf8 -B scripts/ops/prepare_pi_recording.py`. Uses the normal start path with 30 seconds / snapshots every 10 seconds, checks all seven streams on Pi and opens manual-start PowerShell.
+- Manual experiment: `python scripts/ops/rig_control.py start --seconds 0 --snapshot-interval 10; if ($LASTEXITCODE -eq 0) { python scripts/ops/rig_control.py watch }`. User starts it; stop saves both mics. Ctrl+C closes the viewer only.
+- Standalone tuning: scripts/ops/usb_microphone_test.py inspect / record with --seconds, --label, --notes and optional --gain-db / --preview. This measures signals and applies explicit settings; it does not identify the environment or optimize gain/placement itself. Codex drives the procedure. Unlike the tmux full recorder, standalone tests are foreground/bounded and interruption may leave partial files.
+- Use maintained scripts, not the historical one-off probe scripts under output/microphone/2026-09-06. Raw remains on Pi; explicit --preview returns only a hash-checked derivative. Normal fetch copies complete raw sessions only when requested.
 
-## Earlier baseline checkpoint
-- Independent live capture passed: `rode_20260906T141603Z_baseline`, 30.000 seconds, mono 48 kHz/24-bit, exit 0, nonzero signal, peak -28.4 dBFS, no clipping/logged overruns or long zero runs. [Evidence and artifacts](../evidence/2026-09-06-usb-microphone/README.md).
-- Full-length original-amplitude 16-bit baseline preview was copied to Windows and SHA-256 verified. The human confirmed an empty, quiet room: low ambient levels are expected. The later speech test and listening verdict supersede the initial readiness request.
-- Next, after human confirms readiness: announce a timed quiet/speech/clap/quiet sequence. From project cwd run `python -X utf8 -B output/microphone/2026-09-06/capture_probe.py --seconds 30 --label controlled` using ordinary SSH access. The standalone diagnostic selects/guards the RODE, creates a unique Pi directory, records/analyses there and returns JSON. Copy only its derived preview for listening, verify its reported SHA-256, and record human source/position and listening verdict. Do not run another uncontrolled baseline merely to repeat a passing test.
-- Final setup check: issues=[], capture_pids=[]; both microphones idle and available. No integration/gain/network/dependency changes.
+## Implementation and evidence
+- Recorder: rasp_pi/record_session_pi.py resolves I2S named card and RODE USB 19f7:001c/model; AudioRecordings monitors/finalizes only its owned subprocesses, saves separate metadata/logs and preserves I2S stereo PCM32 plus RODE mono PCM24 at 48 kHz. New flag --enable_usb_audio is required by standard controller.
+- Controller: rasp_pi/rig_remote_control.py checks dual-audio support/identities and refuses incomplete/busy microphones. Standard timed/manual start share the same seven-stream command. Installer preserves two recorder backups and accepts only known/equal inspected versions.
+- Validation: scripts/ops/check_rig_capture.py streams USB PCM24 in chunks, checks identity/format/duration/completion/errors/signal/zero gaps/clipping and requires USB for preparation/new metadata. RODE preview retains original amplitude; legacy I2S preview is normalized, so do not directly compare their preview loudness.
+- Both Pi copies initially matched local SHA-256 968faa9f54bcdb511cff01917c4161cabc8e238af473c190818ccb0357fc9ce8. Installed recorder SHA-256 9d577bce26e515ab4e655c1ba2b21a83874060cba2b59f05756bc16d9b533959; backups under /home/valle/Documents/cooking_arm/control/backups/install_20260906_171243_8567f142.
+- Live run saved I2S 27.625 s and RODE 27.501 s; initialization consumes part of the 30-second requested session. RODE peak -23.81 dBFS, zero clipped samples, gain +12 dB. Camera/thermal 27 frames, BME 27, SCD 5, PMS 20; no sensor read errors. Thermal still about 0.97 Hz versus 4 Hz configured.
+- Host audio launch bounds differ by about 0.84 ms in this run; **this is not sample synchronization**. Audio lengths differ and the independent device clocks have no measured alignment/drift correction.
+- Existing personal prepare-pi-recording skill and project AGENTS now specify seven streams and the robot setup handoff. No packages/firmware/boot/network-profile/credential changes, commit or push in this task.
 
-## Findings and evidence
-- 2026-09-06: Read AGENTS, project MEMORY, plans index, rig readiness pair, canonical operator guide, current recorder audio defaults and installed preparation skill. Used the skill's preservation/connection rules, not its full six-stream preparation (this task is USB-only).
-- Initial sandbox SSH attempts could not see the saved host key. The unchanged controller check succeeded with ordinary approved access; host checking stayed strict and credentials were not changed.
-- Current recorder uses hw:2,0, 48 kHz S32_LE stereo for the SPH0645 (active channel 0). No changes made.
-- Manufacturer guide describes class-compliant USB audio and 24-bit/48 kHz operation: https://rode.com/en-us/user-guides/videomic-go-ii . Live USB descriptors and successful capture confirmed native mono 48 kHz S24_3LE (also supports S16_LE).
-- Inspection: Pi uses CookingRig-laptop on wlan0; USB 19f7:001c on snd-usb-audio; RODE gain +24 dB max, unchanged. Both endpoints available. No host/credential/profile changes were required.
-- Live kernel log was readable and had no new audio/USB/power messages during the test; throttled=0x0 before/after. Full report includes ten-second file-size/status snapshots and one-second audio levels. These are bounded-test observations, not a long-run reliability claim.
+## Local versus live verification
+- Local regression tests include device index changes, missing/duplicate RODE, child failure/stop cleanup, PCM24 signed extremes, clipped/zero-gap/truncated/missing files and both timed/manual command construction. [Final local checks](../evidence/2026-09-06-dual-audio/local_checks.json).
+- Existing NumPy is visible with ordinary user Python access; sandbox-only full tests can fail to import it. Rerun the unchanged local suite with ordinary approved access; do not install packages for that false environment failure.
+- Actual live seven-stream test and returned JSON are in [integration evidence](../evidence/2026-09-06-dual-audio/README.md). Full network/report output is ignored under output/rig_preparation/prepare_20260906_171300_b3a8d9.
 
-## Decisions and rationale
-- Select the RODE explicitly by verified ALSA card ID, never default audio or an assumed index. Save separate test files outside normal sensor sessions.
-- Keep raw audio on the Pi; a small derived listening preview may be returned for this requested quality test.
-
-## Validation and commands
-- Windows: python -X utf8 -B scripts/ops/rig_control.py check -> exit 0 with ordinary SSH credentials, no active capture, both capture cards present.
-- No full sensor test, network switch, gain change, dependency install or integration performed.
-- `capture_probe.py --seconds 30 --label baseline` completed successfully on the existing Pi venv. Raw 24-bit WAV remains under logs/microphone_tests/<run_id>/; only the derived 16-bit listening copy was downloaded by strict SSH/SCP.
-- Local preview WAV decoded with stdlib wave, matched 48 kHz/mono/16-bit/1,440,000 frames and the Pi SHA-256. Local reports are under output/microphone/2026-09-06/.
-
-## Unknowns and gotchas
-- Basic digital capture and human home speech clarity are verified. Pot-sound audibility under ventilation, actual robot gain/placement, hidden DSP state, gain persistence, full-cycle/concurrent recording and robot acceptance remain pending. Home speech acceptance does not resolve these.
-- USB card indices may change on reboot/reconnect. Preserve the existing mic's identity when integration is later considered.
-
-## Recent checkpoints
-- 2026-09-06: User clarified the RODE is a second microphone, not a replacement. Initial live detection succeeded.
-- 2026-09-06: Standalone 30-second test and derived-preview verification passed; evidence saved, final idle/two-card setup verified. Integration explicitly deferred.
-- 2026-09-06: Human clarified that the mic is in an empty, quiet room. Interpret this sample as quiet-room baseline; do not raise gain or diagnose weak pickup from these levels alone.
-- 2026-09-06: First announced human speech test recorded strong levels; late clipping found. RODE gain reduced to +12 dB and verified as the only mixer change. Repeat readiness and distance/source information requested; remediation and listening acceptance are not yet verified.
-- 2026-09-06: Human-ready repeat at +12 dB completed. Three full-scale samples remain near 34 seconds; no capture errors/long zero gaps, preview verified, Pi idle with both mics. Requested human listening, distance and clap/source confirmation. Leave gain at +12 dB pending this context; no integration.
-- 2026-09-06: Human confirmed clear/loud voice at 25 cm and clarified ventilated cooking-robot use. Wrote the onsite procedure in the sole operator guide and maintained standalone helpers; retained +12 dB home setting and proposed 0 dB only as onsite trial.
-- 2026-09-06: New helper read-only inspect passed on Pi; its five-second background test `rode_20260906T143946215467Z_helper_check` passed at explicit unchanged +12 dB, including notes/gain/preview hashes. Seven focused local tests passed (input bounds, notes-as-data, path/overwrite/hash safeguards, clipping attention). No robot or concurrent I2S capture performed.
-- 2026-09-06: Full local suite passed 27 tests with existing user packages (sandbox initially lacked NumPy visibility; unchanged suite passed with ordinary access, no install). Python syntax, doc links and 13 PowerShell blocks validated without executing robot examples. Detailed record: docs/evidence/2026-09-06-usb-microphone/local_checks.json; human listening review saved beside repeat report. No robot acceptance or integration claimed.
+## History and boundaries
+- Initial standalone phase: home quiet baseline and two human speech tests, documented in [home microphone evidence](../evidence/2026-09-06-usb-microphone/README.md). Gain changed +24 to +12 dB; home listening accepted at about 25 cm. Raw session IDs and previews remain in that evidence/output.
+- Earlier integration deferral was **superseded by the user's explicit integration request on 2026-09-06**. Integration and a short concurrent home test are now complete; onsite tuning, full-cycle recording and precise clock synchronization are still pending.
+- Keep all raw sessions, preserve active recording before changes, never move the robot from software preparation. Human owns physical operation. Current gain/DSP/persistence must be inspected at the robot; internal pad/HPF/boost were not exposed by the Pi mixer inspection.

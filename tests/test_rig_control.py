@@ -19,6 +19,21 @@ with mock.patch.dict(sys.modules, {'fcntl': types.SimpleNamespace()}):
 
 
 class ControllerGuards(unittest.TestCase):
+    def test_standard_timed_and_manual_starts_include_both_microphones(self):
+        devices = {key:dict(device=device, capture_status='closed') for key, device in (
+            ('audio', 'hw:CARD=sndrpigooglevoi,DEV=0'), ('audio_usb', 'hw:CARD=II,DEV=0'))}
+        result = types.SimpleNamespace(returncode=0, stdout='--enable_usb_audio --snapshot_interval_s', stderr='')
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(backend, 'CONTROL', Path(tmp)), \
+             mock.patch.object(backend, 'require_idle'), mock.patch.object(backend, 'audio_devices', return_value=devices), \
+             mock.patch.object(backend.shutil, 'which', return_value='/usr/bin/tmux'), \
+             mock.patch.object(backend.subprocess, 'run', return_value=result):
+            for seconds in (0, 30):
+                state = backend.start(dict(seconds=seconds, snapshot_interval_s=10))
+                self.assertIn('--enable_audio', state['command'])
+                self.assertIn('--enable_usb_audio', state['command'])
+                self.assertIn('hw:CARD=sndrpigooglevoi,DEV=0', state['command'])
+                self.assertEqual(len(state['expected_streams']), 7)
+
     def test_download_requires_successful_completion(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)

@@ -4,7 +4,7 @@ Updated **2026-09-06**. **Use this file for the coming days.** It contains the c
 
 **Project home:** `C:\Users\valen\Documents\Code\sensor_recording`. Use this Codex project and the laptop commands below. The Pi remains named `cooking-pi` and keeps its existing `/home/valle/Documents/cooking_arm` installation; those names are intentional and do not need rebuilding.
 
-**Preferred startup:** power the assembled Pi, connect this laptop to internet, then tell Codex **"Prepare the Pi for recording"** (or **`$prepare-pi-recording`**). Codex handles steps 1-3 automatically: enable the saved CookingRig hotspot, verify the actual Pi connection, run a 30-second test with 10-second value snapshots, check all six saved streams on the Pi, and open a visible PowerShell in this project. Raw recordings stay on the Pi. It stops at the ready prompt: **you start the actual experiment using step 4**.
+**Preferred startup:** power the assembled Pi, connect this laptop to internet, then tell Codex **"Prepare the Pi for recording"** (or **`$prepare-pi-recording`**). Codex handles steps 1-3 automatically: enable the saved CookingRig hotspot, verify the actual Pi connection, run a 30-second test with 10-second value snapshots, check all seven saved streams on the Pi, and open a visible PowerShell in this project. Raw recordings stay on the Pi. It stops at the ready prompt: **you start the actual experiment using step 4**.
 
 If preparation reports a failure, Codex diagnoses it before handing over. Human checks of wiring, camera framing/sound and robot movement still matter. The installed skill is Codex's procedure, not another human guide; this file remains the single operator reference.
 
@@ -13,6 +13,32 @@ If preparation reports a failure, Codex diagnoses it before handing over. Human 
 **All command blocks are entered in Windows PowerShell on this laptop.** The helper runs the Pi commands over SSH and keeps recording alive in tmux; you do not open a Pi terminal or manage tmux yourself. **HUMAN** means a physical/UI step. **WINDOWS / CODEX** means a command you or Codex can run from the laptop.
 
 **Recording saves on the Pi. Transferring files is optional.** Closing the live viewer does not stop a recording. A positive duration stops and saves automatically; duration `0` waits for your stop command.
+
+## Command reference by scenario
+
+This is the single place for maintained operating commands as scenarios are added. [docs/README.md](../README.md) is the documentation index. Earlier experiments and rejected commands belong in dated evidence/scratchpads, not a second command manual. All commands below run from this Windows project; the helper carries out the Pi work.
+
+**Normal recording now includes seven streams:** BME680, SCD4x, MLX90640 thermal, PMS5003, camera, original I2S microphone and additional RODE USB microphone. Both mics are required by normal start/preparation. A missing/busy RODE fails setup/start; it does not silently drop back to six. [Verified integration test](../evidence/2026-09-06-dual-audio/README.md).
+
+| Scenario / what to tell Codex | Maintained command or section | Result |
+| --- | --- | --- |
+| "Prepare the Pi / run the normal all-sensor test" | `python -X utf8 -B scripts/ops/prepare_pi_recording.py` | Verify connection, record 30 seconds with all seven streams, validate on Pi, open ready terminal; raw stays on Pi |
+| Inspect current setup without recording | `python scripts/ops/rig_control.py check` | Paths, devices and installed two-microphone support; not a data-quality test |
+| Start all sensors for a manual experiment | [Step 4: exact start-and-watch line](#4-windows--codex-start-the-actual-experiment-and-view-it-live) | Both mics plus the other five streams; continues until `stop` |
+| Start a bounded recording with all sensors | `python scripts/ops/rig_control.py start --seconds 30 --snapshot-interval 10` | Same seven-stream start path; automatically stops/saves; use `watch` to view; preparation above additionally validates |
+| Reopen live readings | `python scripts/ops/rig_control.py watch` | Viewing only; Ctrl+C closes viewing and leaves recording running |
+| Stop/save the controlled experiment | `python scripts/ops/rig_control.py stop` | Stops the recorder and both owned mic processes, finalizes files on Pi |
+| Inspect run state | `python scripts/ops/rig_control.py status` | Finished/active state and recorder exit code |
+| Explicitly download/check a saved session | `python scripts/ops/rig_control.py fetch` | Copies all raw files, checks hashes and both audio files; keeps Pi originals |
+| New test with explicit automatic raw download | `python scripts/ops/rig_control.py health --seconds 30 --snapshot-interval 10` | Seven-stream capture then fetch/check; use preparation when raw should stay on Pi |
+| Inspect RODE alone | `python -X utf8 -B scripts/ops/usb_microphone_test.py inspect` | Current identity, format and gain; no recording or adjustment |
+| Check software after code changes | `python -B -m unittest discover -s tests -p "test_*.py"` | Local regression tests with simulated hardware; does not start sensors or alter networking |
+| Install an explicitly reviewed recorder update | `python scripts/ops/rig_control.py install` | Maintenance only: verify idle state and known source versions, back up the existing Pi recorder copies, then install the repository source; follow with normal preparation |
+| "We are at the robot and ready to set up the mic" | [Robot setup procedure below](#first-cooking-robot-recordings-with-the-rode-microphone) | Codex executes an iterative physical/record/check/adjust/listen procedure using bounded RODE tests, then checks the chosen settings with all sensors |
+
+`status`, `watch`, `stop` and `fetch` accept `--run-id` to select a specific controlled session. Keep the printed run ID; their default is the latest standard-controller run. Standalone RODE test IDs are separate and do not change that latest full-session selection.
+
+**What the RODE helper does:** it identifies the mic, records a bounded sample, stores condition notes and current settings, measures levels/clipping/zero gaps/errors, and optionally retrieves a hash-checked listening copy. `--gain-db N` applies the explicit gain requested for that test. **It does not detect room/robot conditions or choose the best settings automatically.** Codex drives the comparisons and adjustment decisions; the human provides mounting/operating conditions and listening feedback. The home recordings and +12 dB result are saved evidence, not an automatic universal "normal-room" preset. Normal recording preserves the mic's current setting.
 
 ## 1. HUMAN / CODEX: connect the laptop, hotspot and Pi
 
@@ -48,7 +74,7 @@ Paste this **one line**:
 python scripts/ops/rig_control.py start --seconds 30 --snapshot-interval 10; if ($LASTEXITCODE -eq 0) { python scripts/ops/rig_control.py watch }
 ```
 
-It starts all six streams and immediately displays live text if startup succeeded. The Pi **stops and saves automatically** after the requested duration; no manual stop/save is needed. **No recording files are downloaded.** Keep the printed run ID so you can identify this test later.
+It starts all seven streams and immediately displays live text if startup succeeded. The Pi **stops and saves automatically** after the requested duration; no manual stop/save is needed. **No recording files are downloaded.** Keep the printed run ID so you can identify this test later.
 
 | Live output | What to look for |
 | --- | --- |
@@ -106,7 +132,7 @@ python scripts/ops/rig_control.py status
 
 Expect **`State: finished`** and **`Recorder exit code: 0`**. A completed process with a nonzero code needs investigation. If stop is pending, keep the Pi powered and ask Codex to inspect it.
 
-Completed session folders are on the Pi under **`/home/valle/Documents/cooking_arm/logs/session_YYYYMMDD_HHMMSS/`**. Each new capture has a different folder; retain the run ID and reported path. No separate save command is needed.
+Completed session folders are on the Pi under **`/home/valle/Documents/cooking_arm/logs/session_YYYYMMDD_HHMMSS/`**. Both microphones belong to that same session: `audio.wav` / `audio_meta.json` / `audio_arecord.log` for I2S and `audio_usb.wav` / `audio_usb_meta.json` / `audio_usb_arecord.log` for RODE. The metadata includes identity, host launch/stop bounds and completion state; RODE metadata also snapshots current mixer settings. The raw waves use separate device clocks, so equal sample rates do not prove synchronized samples. Each new capture has a different folder; retain the run ID and reported path. No separate save command is needed.
 
 ## 6. HUMAN / CODEX: optionally bring the files to the laptop
 
@@ -127,14 +153,14 @@ USB transfers use no mobile data for the files. Speed depends on the stick and c
 python scripts/ops/rig_control.py fetch
 ```
 
-This copies the selected completed run, compares every relative path/size/SHA-256, and runs the six-stream raw-data checker and creates review previews. It keeps the Pi original and refuses unfinished/failed runs or conflicting local files. A partial previous download requires inspection instead of a blind overwrite. Use `--run-id` for an earlier recording.
+This copies the selected completed run, compares every relative path/size/SHA-256, and runs the seven-stream raw-data checker and creates review previews. It keeps the Pi original and refuses unfinished/failed runs or conflicting local files. A partial previous download requires inspection instead of a blind overwrite. Use `--run-id` for an earlier recording.
 
 | Laptop folder | Contents |
 | --- | --- |
 | `raw_logs\pi_sessions\session_...` | Original CSV, thermal NPZ, JPEG, WAV, metadata and recording log files |
-| `output\rig_control\rig_...` | Hash/validation reports, `thermal_review.png` and `mic_listen_normalized.wav` |
+| `output\rig_control\rig_...` | Hash/validation reports, `thermal_review.png`, normalized I2S listening copy and original-amplitude `rode_listen_16bit.wav` |
 
-Read the report's status, warnings and notes; inspect images/thermal view and listen. The audio preview is a normalized mono listening copy; raw stereo stays unchanged. `HEALTH FILE CHECKS PASS` means basic file checks passed, not sensor calibration or robot readiness.
+Read the report's status, warnings and notes; inspect images/thermal view and listen. The I2S preview is a normalized mono listening copy; its raw stereo stays unchanged. The RODE preview retains original amplitude; its raw mono 24-bit file stays unchanged. Do not compare the loudness of a normalized I2S preview against an unnormalized RODE preview as a gain measurement. `HEALTH FILE CHECKS PASS` means basic file checks passed, not sensor calibration or robot readiness.
 
 **Optional shortcut for a new test AND automatic download:** `python scripts/ops/rig_control.py health --seconds 30 --snapshot-interval 10`. This starts another capture, then fetches/checks it. Use step 3 when you want the files to remain on the Pi. On limited phone data, defer `fetch` and `health`.
 
@@ -226,7 +252,7 @@ The objective is to hear changes in the **cooking pot** while the real machine a
 
 ### 1. Human positions the mic; Codex verifies access
 
-- Use the usual Windows/hotspot/SSH steps 1-2 above. Inspect and preserve any active recording before network, microphone or gain changes. If the rest of the rig needs its normal preparation, complete that separately first; it still tests the original I2S mic. The USB tests below require the rig recorder and RODE endpoint to be idle.
+- Use the usual Windows/hotspot/SSH steps 1-2 above. Inspect and preserve any active recording before network, microphone or gain changes. If the rest of the rig needs its normal preparation, complete that separately first; it now tests both microphones along with the other five streams. The USB tests below require the rig recorder and RODE endpoint to be idle.
 - Human uses the existing microphone shockmount and approved mounting points, aims the microphone's front/long axis toward the active cooking area in the pot, and measures the actual capsule-to-pot distance and angle. Start at the nearest permitted clear position; the home's 25 cm speech distance is not a prescribed pot distance.
 - Keep the mic out of direct ventilation jets and away from heat, steam/condensate, splashes and moving parts. Secure the USB lead with strain relief without transmitting cable vibration to the mic. Do not mount it directly on a vibrating pot or motor frame. The human verifies mechanical clearance and permitted environmental exposure with the robot operator.
 - Photograph/label candidate position **P1**. If needed, compare **P2**, changing only angle or distance at a time. Avoid placing the dominant ventilation source on the same axis as the pot where the machine permits. Directional pickup reduces unwanted sound; it does not guarantee isolation inside a reflective machine.
@@ -305,9 +331,9 @@ Accept the **standalone robot audio configuration** only when representative coo
 
 For every accepted/rejected run, retain run ID, time/location, pot/load/recipe/stage, fan/motor/heater settings, measured distance/angle, mount/cable/windshield/photo ID, gain and known DSP/firmware, important event times, clipping/level results and the human listening verdict. Use `--notes` for conditions known before capture; Codex adds later listening/context to a separate review record beside the JSON without rewriting raw evidence. Update the [microphone backlog](../../plans/usb_microphone_backlog.md) and [scratchpad](../scratchpads/usb_microphone_scratchpad.md) with the chosen configuration and unresolved limits.
 
-**Then pause for the next project step:** agree how the second mic joins the general recorder, preserves the existing I2S stream, timestamps both streams and handles their independent audio clocks. Concurrent full-rig load and a representative full cooking cycle must be tested after that implementation. Standalone tests do not establish audio/sensor synchronization. No integration is performed by the commands above.
+**After selecting the robot microphone settings:** run the normal seven-stream preparation test once, at those settings, before handing over the manual all-sensor start command. Both microphones are already integrated and have passed a short concurrent home test. A representative full cooking cycle and precise audio/sensor synchronization remain unverified. Audio metadata records separate host launch bounds; the two microphone clocks are independent and no sample alignment/drift correction is applied. Do not reset the selected robot gain to the home value.
 
-At the company, a useful Codex prompt is: **"We are now at the cooking robot. Resume the RODE commissioning section in the operator guide and usb_microphone backlog. The human will mount and operate the machine; inspect the current rig, record the labelled ventilation/cooking comparisons and help tune gain and placement before any integration."**
+At the company, a useful Codex prompt is: **"We are now in front of the cooking robot and ready to set up the microphone."** Codex should then resume this section and the latest microphone scratchpad/backlog, inspect current state, guide the human through the labelled tests, adjust between runs, save the accepted configuration and run the all-sensor check. No command selection or reconstruction is required from the human.
 
 ## Wiring reference - HUMAN, with power disconnected
 
@@ -360,7 +386,7 @@ If `SEL` is intentionally connected to 3.3 V, use active channel **1**. Do not l
 
 On **2026-09-06**, a RODE VideoMic GO II was connected by USB-C to USB as a **second microphone**. The SPH0645 I2S microphone remains the existing recorder's audio source. USB `19f7:001c`, ALSA ID `II` (card 3 in that boot), recorded mono 48 kHz/24-bit. The human confirmed very clear, loud speech at about 25 cm with **+12 dB** gain, reduced from +24 dB during testing. Three samples clipped in a short event; cooking-robot acceptance and gain persistence remain untested. See the [first-robot procedure](#first-cooking-robot-recordings-with-the-rode-microphone) for the next session.
 
-The RODE is **not yet part of the six-stream recording/preparation commands above**. Do not apply the I2S two-channel/silent-channel assumption to its mono stream. Device numbers may change on reconnect/reboot. Continue onsite acceptance from the [microphone backlog](../../plans/usb_microphone_backlog.md) and [bench evidence](../evidence/2026-09-06-usb-microphone/README.md) before considering integration.
+The RODE is **included in the standard seven-stream recording/preparation commands above**, alongside the original I2S mic. Do not apply the I2S two-channel/silent-channel assumption to its mono stream. Device numbers may change on reconnect/reboot. Continue onsite acceptance from the [microphone backlog](../../plans/usb_microphone_backlog.md) and [bench evidence](../evidence/2026-09-06-usb-microphone/README.md) to tune and accept the actual robot environment.
 
 ### PMS5003 through the CH340 USB-to-serial adapter
 

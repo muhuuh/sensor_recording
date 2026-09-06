@@ -1,4 +1,4 @@
-"""Standalone RODE bench/robot commissioning tests. No general recorder integration."""
+"""Standalone RODE commissioning tests; use rig_control.py for all-sensor recording."""
 from __future__ import annotations
 import argparse
 import hashlib
