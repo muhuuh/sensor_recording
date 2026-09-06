@@ -26,6 +26,15 @@ Scratchpad: [working notes](../docs/scratchpads/usb_microphone_scratchpad.md)
 - [x] Validate locally: 27 regression tests passed with existing Python dependencies; helper Python syntax, documentation links and all 13 PowerShell guide blocks passed. [Validation record](../docs/evidence/2026-09-06-usb-microphone/local_checks.json). No robot commands were executed by document checks.
 - [x] Record verdict, limitations and exact next action with [evidence](../docs/evidence/2026-09-06-usb-microphone/README.md). Home clarity accepted; robot acceptance pending.
 
+## P1 - quick home directionality comparison (requested 2026-09-06)
+- [x] Verify idle rig, RODE identity and fixed +12 dB gain; confirm front position about 50 cm away. Manufacturer describes a supercardioid pattern, not a sharp 45-degree cutoff.
+- [x] Capture front sample: rode_20260906T155652441130Z_direction_front_0deg, 40 seconds, all basic checks pass, no clipping, original-amplitude preview verified.
+- [x] Capture side sample rode_20260906T155904508310Z_direction_side_90deg, 40 seconds, +12 dB unchanged, all basic checks pass. Human then clarified that front only used the prescribed sentence near the end; side used it throughout. Preserve this correction; full-speech metrics are not a controlled same-words comparison.
+- [x] Compare levels/listening and save the human correction: source text differed and candidate matching clips failed human verification. Side sounded more distant but remained intelligible. No reliable rejection figure or strong isolation accepted. [Trial record](../docs/evidence/2026-09-06-usb-microphone/directionality_trial.json). No extra capture required to complete these two requested tests; identical-source follow-up is optional.
+
+## P2 - diagnostic follow-up
+- [ ] Use stable monotonic dmesg records for before/after kernel-event comparison. The side test listed historical boot/connection lines as new when formatted timestamps differed; these predate capture. Audio file/capture checks passed. Preserve original reports and avoid treating that list as in-test USB errors.
+
 ## P1 - first robot session (onsite; Human + Codex)
 - [ ] Inspect idle rig, record permitted P1 mount/distance/angle/photo and current device gain/DSP state. Follow the [operator procedure](../docs/descriptions/sensor_rig_restart_guide.md#first-cooking-robot-recordings-with-the-rode-microphone).
 - [ ] Start a 0 dB trial under actual machine conditions; compare labelled idle, ventilation, permitted actuation and cooking stages at fixed gain/position. This starting value is a proposal, not a verified robot setting.
@@ -43,4 +52,4 @@ Scratchpad: [working notes](../docs/scratchpads/usb_microphone_scratchpad.md)
 - Home USB/capture and human speech clarity are verified. Gain remains +12 dB; brief clipping in the controlled samples remains documented. Short concurrent seven-stream capture is now verified. Robot acoustic, full-cycle and synchronization acceptance remain pending.
 - Human confirmed an empty, quiet room; the baseline's low level is expected and is not a failed check.
 - Next onsite: the user need only say they are at the robot and ready to set up the mic. Follow AGENTS and the guide: inspect live state, coordinate mounting/source conditions, run labelled tests, adjust between runs, listen/save the chosen configuration, then run normal seven-stream preparation at that gain. Do not repeat completed home tests without a new reason.
-- Integration and its required backed-up Pi recorder update are now explicitly requested. Do not commit/push; do not start an indefinite experiment or robot motion.
+- Integration and its backed-up Pi recorder update are complete. The user explicitly authorized committing/pushing the directionality documentation on 2026-09-06; use sensor_recording/main and its own origin. No indefinite experiment or robot motion is requested.

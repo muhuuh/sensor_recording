@@ -2,6 +2,19 @@
 
 Date: 2026-09-06. **Historical standalone phase:** the later explicit integration request is complete; see [seven-stream verification](../2026-09-06-dual-audio/README.md). The results below retain their original standalone scope. **Current verdict: USB capture works; the human confirmed very clear, loud speech at about 25 cm in the +12 dB repeat. Three samples clipped near 34 seconds, so a blanket no-clipping claim is not supported. Robot cooking/ventilation acceptance remains pending. Current home RODE gain is +12 dB.** This is a second microphone alongside the existing working SPH0645 I2S microphone. No sensor-recorder integration was performed during this standalone phase.
 
+## Later front/side speech trial - 2026-09-06
+
+**Two recordings completed; directional rejection remains unquantified.** Human placed their mouth approximately 50 cm from the stationary microphone, first in front and then approximately 90 degrees to its side at the same height. Both 40-second captures used unchanged +12 dB gain, mono 48 kHz PCM24, passed basic file/capture checks with zero clipped samples, and returned hash-checked original-amplitude previews. Raw sessions remain on the Pi. [Compact trial record](directionality_trial.json).
+
+- Front: `rode_20260906T155652441130Z_direction_front_0deg`.
+- Side: `rode_20260906T155904508310Z_direction_side_90deg`.
+- Human correction: front used different text, with the prescribed sentence only near the end; side used the prescribed sentence throughout. Preserve this correction alongside each acquisition report. The earlier broad speech comparison mixed different words and is not an accepted rejection measurement.
+- Candidate final-phrase clips (front 28-34 s, side 28-36 s) were presented without normalization. Human reported that a clip was incomplete or contained different words, so those clips are **not** accepted as matching full phrases.
+- Human listening: side sounded a little more distant but remained clearly intelligible; the user found this disappointing. Strong isolation was not demonstrated. This trial does not prove a defective microphone or establish robot suitability.
+- Final read-only inspection: RODE capture closed, gain still +12 dB, power reports throttled=0x0. No recording remains active from these bounded tests.
+
+The RODE is supercardioid, with reduced side/rear pickup rather than a hard 45-degree exclusion cone ([manufacturer guide](https://rode.com/en-us/user-guides/videomic-go-ii)). The [same guide's maintained test procedure](../../descriptions/sensor_rig_restart_guide.md#quick-frontside-microphone-comparison-at-home) describes acquisition and a more controlled optional follow-up using identical replayed sound. Actual cooking/ventilation separation still requires onsite tests. Full reports, rejected candidate clips and exploratory numbers stay local under `output/usb_microphone/directionality_2026-09-06/`; do not report those exploratory numbers as measured polar rejection.
+
 ## Latest human context and robot handoff
 
 The human listened to `rode_20260906T142829Z_controlled` and reported a very clear, loud voice from approximately 25 cm. The exact source of the short 34-second peak was not confirmed. The target use is a louder cooking robot with ventilation, with the directional mic aimed at the pot to capture cooking sounds. Home speech clarity does not accept that environment.

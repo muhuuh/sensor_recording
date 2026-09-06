@@ -1,0 +1,61 @@
+{
+  "date": "2026-09-06",
+  "status": "complete_capture_and_listening_trial_directional_rejection_not_quantified",
+  "conditions": "Quiet home work room; mic held fixed; human moved from front to approximately 90 degrees at approximately 50 cm and same height, facing mic; normal volume and pace requested; no claps. Human later clarified that the front sample only used the prescribed sentence near the end, while side used it throughout. Human confirmed front was completed as instructed and readiness at side. Exact geometry and matched source loudness not independently measured.",
+  "human_correction": "Human clarified after capture: front used other words and only said the prescribed sentence near the end; side used the prescribed sentence throughout. Do not treat the overall 3 dB summary as a controlled same-words comparison.",
+  "human_listening": {
+    "matching_candidate_clips": false,
+    "feedback": "A clip is incomplete or contains different words. Side sounded a bit more distant but speech was clearly intelligible. Human disappointed relative to an expected exclusion cone."
+  },
+  "interpretation": "Both recordings captured successfully with unchanged gain. Human heard side speech as more distant but clearly intelligible. The pair did not demonstrate strong isolation; source text differed and candidate matching clips failed human verification, so no reliable directional rejection figure is accepted. This does not establish that the microphone is defective or unsuitable for robot use.",
+  "runs": [
+    {
+      "position": "Front",
+      "angle_degrees_operator_estimated": 0,
+      "distance_cm_operator_estimated": 50,
+      "run_id": "rode_20260906T155652441130Z_direction_front_0deg",
+      "raw_pi_path": "/home/valle/Documents/cooking_arm/logs/microphone_tests/rode_20260906T155652441130Z_direction_front_0deg/rode_raw_24bit.wav",
+      "raw_sha256": "89edc2b6df2850de8c85bfe3c7a7630d92cfcd7ccd61cc9553243eba90ff2b99",
+      "preview_sha256": "2030cab2f6bf081b880edd5d1ee0fe5500fca48711d01068f26e3f0db9b9f195",
+      "seconds": 40,
+      "gain_db": 12,
+      "all_basic_checks_pass": true,
+      "clipped_samples": 0,
+      "peak_dbfs": -17.077676848913207
+    },
+    {
+      "position": "Side",
+      "angle_degrees_operator_estimated": 90,
+      "distance_cm_operator_estimated": 50,
+      "run_id": "rode_20260906T155904508310Z_direction_side_90deg",
+      "raw_pi_path": "/home/valle/Documents/cooking_arm/logs/microphone_tests/rode_20260906T155904508310Z_direction_side_90deg/rode_raw_24bit.wav",
+      "raw_sha256": "2c08e58fe4244c802b19bd511b2f50db97566acc9206a9977f7baec768a7f5ff",
+      "preview_sha256": "d2f7d4e42ac9f9cbd28ee500c9c3fe626a7255ce753b68737fd4987e573891a0",
+      "seconds": 40,
+      "gain_db": 12,
+      "all_basic_checks_pass": true,
+      "clipped_samples": 0,
+      "peak_dbfs": -19.14504018544487
+    }
+  ],
+  "accepted_directional_rejection_db": null,
+  "next_controlled_test": "If requested, use a fixed loudspeaker playing the exact same waveform at fixed volume and distance; rotate microphone orientation while keeping acoustic position and settings constant. Compare repeatable passages; later test actual pot versus ventilation under operating conditions.",
+  "sources": [
+    "https://rode.com/en-us/user-guides/videomic-go-ii",
+    "https://edge.rode.com/pdf/products/849/VideoMic%20Go%20II_ds_V2.pdf"
+  ],
+  "limitations": [
+    "Two separate human performances; source level, exact distance, room reflections and spectrum can affect the difference.",
+    "This tests two directions only, not the complete polar pattern or cooking/ventilation rejection.",
+    "No automatic gain change, normalization or filtering was applied by this workflow; internal pad/HPF/boost state is still unverified.",
+    "Side report new_audio_usb_power_kernel_lines lists historical boot/connection events before the recording; do not interpret these as new in-test errors. The current helper compares formatted dmesg lines and can over-report changes.",
+    "Agent comparison is numerical; human listening verdict for this pair not yet collected."
+  ],
+  "final_inspection": {
+    "rode_capture_closed": true,
+    "gain_db": 12,
+    "power_throttled": "0x0"
+  },
+  "human_context_corrections_saved_beside_both_pi_reports": true,
+  "settings_question": "VideoMic GO II has no selectable narrower polar mode. Gain/pad affect level and headroom; HPF affects low-frequency content. No settings changed during this test pair."
+}

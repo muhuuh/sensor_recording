@@ -31,6 +31,7 @@ This is the single place for maintained operating commands as scenarios are adde
 | Inspect run state | `python scripts/ops/rig_control.py status` | Finished/active state and recorder exit code |
 | Explicitly download/check a saved session | `python scripts/ops/rig_control.py fetch` | Copies all raw files, checks hashes and both audio files; keeps Pi originals |
 | New test with explicit automatic raw download | `python scripts/ops/rig_control.py health --seconds 30 --snapshot-interval 10` | Seven-stream capture then fetch/check; use preparation when raw should stay on Pi |
+| Compare front/side RODE pickup | [Quick directionality comparison](#quick-frontside-microphone-comparison-at-home) | Two bounded microphone-only samples at fixed gain and distance; indicative room comparison |
 | Inspect RODE alone | `python -X utf8 -B scripts/ops/usb_microphone_test.py inspect` | Current identity, format and gain; no recording or adjustment |
 | Check software after code changes | `python -B -m unittest discover -s tests -p "test_*.py"` | Local regression tests with simulated hardware; does not start sensors or alter networking |
 | Install an explicitly reviewed recorder update | `python scripts/ops/rig_control.py install` | Maintenance only: verify idle state and known source versions, back up the existing Pi recorder copies, then install the repository source; follow with normal preparation |
@@ -243,6 +244,18 @@ Enter the Pi Linux password for `valle` at the terminal prompt; typing is hidden
 | Stop still pending | Keep Pi powered; inspect status/logs. Thermal data needs clean recorder completion to be written from RAM |
 
 **Software update is a recovery/maintenance action, not daily setup.** Codex can use `python scripts/ops/rig_control.py install` after reviewing a known recorder change, then repeat the setup check. It backs up both Pi recorder copies and refuses unknown/divergent versions. A refusal needs comparison/merge, not a forced overwrite.
+
+## Quick front/side microphone comparison at home
+
+The RODE VideoMic GO II has a supercardioid pickup pattern: it reduces off-axis sound, with no hard 45-degree boundary. The [manufacturer guide](https://rode.com/en-us/user-guides/videomic-go-ii) describes front pickup and reduced side/rear pickup; the [polar plot](https://edge.rode.com/pdf/products/849/VideoMic%20Go%20II_ds_V2.pdf) shows its frequency-dependent response. This quick speech test is not a calibrated polar-pattern measurement or a guarantee of robot-noise separation. There is no selectable narrower pickup mode. Gain and pad change recording level/headroom; HPF changes low-frequency content for all source directions. A 75/150 Hz HPF trial may help rumble but can remove cooking information, so compare only after placement tests and preserve the unfiltered baseline. Pi access to internal pad/HPF/boost is still unverified; do not imply those settings were changed by these home tests.
+
+1. Codex checks current recording/device status and RODE gain using the existing commands above. Preserve active recordings. Keep gain and processing unchanged across the pair.
+2. Human keeps the microphone fixed and places their mouth about 50 cm from it, at the same height, directly in front. Mark/reference distance consistently. Confirm readiness before starting.
+3. Codex runs `python -X utf8 -B scripts/ops/usb_microphone_test.py record --seconds 40 --label direction_front_0deg --notes "[actual position, distance, source and settings]" --preview`, replacing bracketed notes with actual conditions. After the start event, give the human a clear speaking cue. Forty seconds leaves time to read that cue.
+4. Human waits two seconds after the cue, then repeats the same prescribed sentence three times at a steady normal volume; no claps. Suggested sentence: "The microphone is pointing at the cooking pot. We want to hear bubbling and sizzling while the ventilation is running."
+5. After completion, human moves to about 90 degrees to the side at the same distance/height, facing the mic. Confirm readiness. Codex repeats the same command with label `direction_side_90deg`, actual side notes and unchanged settings.
+6. Check both captures, verify gain equality and compare the same complete spoken words at original amplitude. Have the human confirm candidate listening clips if boundaries/content are uncertain. Whole-file levels include waiting and pauses; different spoken text or unequal source loudness prevents interpreting a simple level difference as microphone rejection.
+7. Save run IDs, actual human corrections, method and limitations in the existing microphone evidence/task notes. Original raw/reports remain preserved; add a correction record instead of rewriting acquisition history. For a more controlled follow-up, replay the identical recorded source from a fixed speaker at fixed volume, changing only microphone angle while holding its acoustic position as consistently as practical. Indoor reflections remain part of that room test.
 
 ## First cooking-robot recordings with the RODE microphone
 
