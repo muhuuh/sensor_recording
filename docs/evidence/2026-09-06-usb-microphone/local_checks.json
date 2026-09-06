@@ -1,0 +1,26 @@
+{
+  "missing_document_links": [],
+  "python_syntax": "pass",
+  "existing_recorder_logic": "not modified",
+  "robot_tests": "not performed",
+  "local_regression_tests": {
+    "command": "python -X utf8 -B -m unittest discover -s tests -p 'test_*.py'",
+    "passed": 27,
+    "failed": 0,
+    "access": "Normal existing Python packages; initial sandbox could not see NumPy, unchanged command passed with ordinary access",
+    "hardware_operations": "Mocked in local regression tests; not new live preparation evidence"
+  },
+  "powershell_guide_blocks": {
+    "parsed": 13,
+    "errors": 0,
+    "executed": false
+  },
+  "live_helper_test": {
+    "run_id": "rode_20260906T143946215467Z_helper_check",
+    "seconds": 5,
+    "gain_db": 12,
+    "all_basic_checks_passed": true,
+    "preview_hash_verified": true,
+    "scope": "Home uncontrolled background; not robot acceptance"
+  }
+}

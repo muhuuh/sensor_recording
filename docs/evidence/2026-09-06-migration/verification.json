@@ -1,0 +1,85 @@
+{
+  "date": "2026-09-06",
+  "local_tests": {
+    "command": "python -B -m unittest discover -s tests -p \"test_*.py\"",
+    "passed": 20
+  },
+  "powershell_parse": {
+    "helpers": 3,
+    "guide_blocks": 9,
+    "status": "pass"
+  },
+  "skill_validation": "pass",
+  "pi_check": {
+    "command": "python -X utf8 -B scripts/ops/rig_control.py check",
+    "exit_code": 0,
+    "issues": [],
+    "capture_pids": [],
+    "read_only": true
+  },
+  "new_capture_performed": false,
+  "new_terminal_handover_performed": false,
+  "network_or_pi_install_changed": false,
+  "copied_files_final": [
+    {
+      "path": "scripts/ops/rig_control.py",
+      "sha256": "90fedf8b14b57a41574aaf3eba22d1567aff304c4d4c6a80b441f2551ac75e19",
+      "matches_inherited_source": false
+    },
+    {
+      "path": "scripts/ops/prepare_pi_recording.py",
+      "sha256": "54725bc6b78ca868d8e2b11fd2dc23702da315184347ac9591d7219ca9a4776a",
+      "matches_inherited_source": true
+    },
+    {
+      "path": "scripts/ops/rig_hotspot.ps1",
+      "sha256": "bf34877bd86b256a4e5f6e8cf718d037e7e689605c03fd0e3fdb2d6d349b7b69",
+      "matches_inherited_source": true
+    },
+    {
+      "path": "scripts/ops/rig_recording_terminal.ps1",
+      "sha256": "58a35df008b40b4756e22ec4a71b39d7cc23914f46e93a9c8bed287233054e5b",
+      "matches_inherited_source": true
+    },
+    {
+      "path": "scripts/ops/check_rig_capture.py",
+      "sha256": "bbc5cced4660c00464f35daaef2ee0889bc2b59ac460e904b862e68ab301c265",
+      "matches_inherited_source": true
+    },
+    {
+      "path": "scripts/ops/restore_pi_ssh_key.ps1",
+      "sha256": "576b435146afadbf12ae40616c9922bce4d0093167d53f195f395e3f56f6d149",
+      "matches_inherited_source": true
+    },
+    {
+      "path": "rasp_pi/rig_remote_control.py",
+      "sha256": "7590c5d995f4d5791db9704b9c7b29260dc0271b286caa1f54c43d9615f01a30",
+      "matches_inherited_source": true
+    },
+    {
+      "path": "rasp_pi/rig_prepare_remote.py",
+      "sha256": "69ec2c491e8b34b1702cac29d2063a5ea22efa41efa09cea840faec29b4ca857",
+      "matches_inherited_source": true
+    },
+    {
+      "path": "rasp_pi/record_session_pi.py",
+      "sha256": "968faa9f54bcdb511cff01917c4161cabc8e238af473c190818ccb0357fc9ce8",
+      "matches_inherited_source": true
+    },
+    {
+      "path": "tests/test_rig_control.py",
+      "sha256": "040bf69642d16e958c0354ca72975bf4924f02d742866d9e25461730ec4b21c5",
+      "matches_inherited_source": false
+    },
+    {
+      "path": "tests/test_sensor_snapshots.py",
+      "sha256": "7616b861304028b1f5e6b0855cb87fbdcac7834c55ae24837a11be7a43acf3c9",
+      "matches_inherited_source": true
+    },
+    {
+      "path": "tests/test_prepare_pi_recording.py",
+      "sha256": "985aa9ecfc0d0d78b75bb133126047d315728ee39dad0b6aff7c7f83bd258460",
+      "matches_inherited_source": true
+    }
+  ]
+}

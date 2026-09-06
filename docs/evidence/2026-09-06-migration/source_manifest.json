@@ -1,0 +1,75 @@
+{
+  "date": "2026-09-06",
+  "source_repository": "C:\\Users\\valen\\Documents\\Code\\cooking",
+  "destination_repository": "C:\\Users\\valen\\Documents\\Code\\sensor_recording",
+  "original_destination_file_sha256": {
+    "AGENTS.md": "bb229f6c229d6e51f2c6adfcd6e3522ba4156243b2944264d143d3b71dd59d28",
+    "MEMORY.md": "8530a808fd5c601a398954b0b9b28e59aa38923f42b39fe6fffbb429aa1d2d62",
+    "docs/descriptions/Adaptive_Sensoric_Cooking_Source_of_Truth_v1.1 (2).docx": "5aa57122d43ef5397b8cec740fd967178ec8e3af966115ab10f310f269af4356",
+    "docs/descriptions/sensor_rig_restart_guide.md": "8e8a62d212a818e6d77b6565f8d25dce4852599abf09f031e26b0bea5c4a768d",
+    "docs/scratchpads/agent_scratchpad_template.md": "20cbb39dd3837d29756b13ff2afbf07f378931a722520ec15c5053168e6b6e37"
+  },
+  "copied_files": [
+    {
+      "path": "scripts/ops/rig_control.py",
+      "source_sha256": "6cae4964abaaad6bb131cd5c502241da0ed2bfa2d39385df28d312f8d7abb097",
+      "copied_sha256": "6cae4964abaaad6bb131cd5c502241da0ed2bfa2d39385df28d312f8d7abb097"
+    },
+    {
+      "path": "scripts/ops/prepare_pi_recording.py",
+      "source_sha256": "54725bc6b78ca868d8e2b11fd2dc23702da315184347ac9591d7219ca9a4776a",
+      "copied_sha256": "54725bc6b78ca868d8e2b11fd2dc23702da315184347ac9591d7219ca9a4776a"
+    },
+    {
+      "path": "scripts/ops/rig_hotspot.ps1",
+      "source_sha256": "bf34877bd86b256a4e5f6e8cf718d037e7e689605c03fd0e3fdb2d6d349b7b69",
+      "copied_sha256": "bf34877bd86b256a4e5f6e8cf718d037e7e689605c03fd0e3fdb2d6d349b7b69"
+    },
+    {
+      "path": "scripts/ops/rig_recording_terminal.ps1",
+      "source_sha256": "58a35df008b40b4756e22ec4a71b39d7cc23914f46e93a9c8bed287233054e5b",
+      "copied_sha256": "58a35df008b40b4756e22ec4a71b39d7cc23914f46e93a9c8bed287233054e5b"
+    },
+    {
+      "path": "scripts/ops/check_rig_capture.py",
+      "source_sha256": "bbc5cced4660c00464f35daaef2ee0889bc2b59ac460e904b862e68ab301c265",
+      "copied_sha256": "bbc5cced4660c00464f35daaef2ee0889bc2b59ac460e904b862e68ab301c265"
+    },
+    {
+      "path": "scripts/ops/restore_pi_ssh_key.ps1",
+      "source_sha256": "576b435146afadbf12ae40616c9922bce4d0093167d53f195f395e3f56f6d149",
+      "copied_sha256": "576b435146afadbf12ae40616c9922bce4d0093167d53f195f395e3f56f6d149"
+    },
+    {
+      "path": "rasp_pi/rig_remote_control.py",
+      "source_sha256": "7590c5d995f4d5791db9704b9c7b29260dc0271b286caa1f54c43d9615f01a30",
+      "copied_sha256": "7590c5d995f4d5791db9704b9c7b29260dc0271b286caa1f54c43d9615f01a30"
+    },
+    {
+      "path": "rasp_pi/rig_prepare_remote.py",
+      "source_sha256": "69ec2c491e8b34b1702cac29d2063a5ea22efa41efa09cea840faec29b4ca857",
+      "copied_sha256": "69ec2c491e8b34b1702cac29d2063a5ea22efa41efa09cea840faec29b4ca857"
+    },
+    {
+      "path": "rasp_pi/record_session_pi.py",
+      "source_sha256": "968faa9f54bcdb511cff01917c4161cabc8e238af473c190818ccb0357fc9ce8",
+      "copied_sha256": "968faa9f54bcdb511cff01917c4161cabc8e238af473c190818ccb0357fc9ce8"
+    },
+    {
+      "path": "tests/test_rig_control.py",
+      "source_sha256": "ee249ee49f93035a23d0f50efbfd8b1c5a46200c136df45401360c76a43be71c",
+      "copied_sha256": "ee249ee49f93035a23d0f50efbfd8b1c5a46200c136df45401360c76a43be71c"
+    },
+    {
+      "path": "tests/test_sensor_snapshots.py",
+      "source_sha256": "7616b861304028b1f5e6b0855cb87fbdcac7834c55ae24837a11be7a43acf3c9",
+      "copied_sha256": "7616b861304028b1f5e6b0855cb87fbdcac7834c55ae24837a11be7a43acf3c9"
+    },
+    {
+      "path": "tests/test_prepare_pi_recording.py",
+      "source_sha256": "985aa9ecfc0d0d78b75bb133126047d315728ee39dad0b6aff7c7f83bd258460",
+      "copied_sha256": "985aa9ecfc0d0d78b75bb133126047d315728ee39dad0b6aff7c7f83bd258460"
+    }
+  ],
+  "note": "Hashes describe copies before the new-project fetch adaptation and added tests. Historical preparation JSON refers to the old working directory, not a new live run."
+}

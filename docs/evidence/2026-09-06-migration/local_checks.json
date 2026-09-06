@@ -1,0 +1,24 @@
+{
+  "status": "pass",
+  "local_markdown_links_checked": 66,
+  "anchors_checked": 4,
+  "fenced_blocks": 10,
+  "python_syntax": "pass",
+  "guide_single_sequence": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+  ],
+  "supplied_docx_unchanged": true,
+  "python": "3.13.7",
+  "libraries": {
+    "numpy": "2.3.5",
+    "Pillow": "11.3.0",
+    "matplotlib": "3.10.8"
+  },
+  "issues": []
+}

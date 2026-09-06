@@ -1,0 +1,6 @@
+# Existing laptop analysis dependencies; not a Raspberry Pi hardware environment.
+# Basic SSH control/preparation uses the Python standard library.
+# NumPy/Pillow support local raw validation and regression tests; Matplotlib renders previews.
+numpy
+Pillow
+matplotlib

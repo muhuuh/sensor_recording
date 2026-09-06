@@ -1,0 +1,50 @@
+# Raw sensor sessions and generated results stay local.
+/raw_logs/
+/logs/
+/recordings/
+/output/
+session_*/
+*.wav
+*.flac
+*.mp3
+*.mp4
+
+# Python environments, bytecode, caches and build output.
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local credentials. Sanitized environment examples may be shared.
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.template
+*.pem
+*.key
+.ssh/
+id_rsa
+id_ed25519
+
+# Editor, OS and temporary files.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*
+*.tmp
+*.swp
+*.swo

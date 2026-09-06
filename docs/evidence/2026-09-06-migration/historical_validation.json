@@ -1,0 +1,150 @@
+{
+  "run_id": "rig_20260906_133158_1c967071",
+  "session": "/home/valle/Documents/cooking_arm/logs/session_20260906_133159",
+  "validator_exit": 0,
+  "report": {
+    "session": "session_20260906_133159",
+    "raw_directory": "/home/valle/Documents/cooking_arm/logs/session_20260906_133159",
+    "status": "pass",
+    "scope": "File integrity and basic live signal checks, not calibration or robot readiness",
+    "expected_seconds": 30.0,
+    "streams": {
+      "bme680.csv": {
+        "samples": 29,
+        "span_s": 26.683,
+        "max_gap_s": 1.323,
+        "achieved_hz": 1.049,
+        "ranges": {
+          "temp_c": [
+            23.2891796875,
+            23.88390625
+          ],
+          "rh_pct": [
+            48.51048184960925,
+            50.46588018874568
+          ],
+          "pressure_hpa": [
+            969.109920864097,
+            969.1405645788795
+          ],
+          "gas_res_ohm": [
+            33941.0,
+            555922.0
+          ]
+        },
+        "status": "pass"
+      },
+      "scd4x.csv": {
+        "samples": 5,
+        "span_s": 19.229,
+        "max_gap_s": 5.227,
+        "achieved_hz": 0.208,
+        "ranges": {
+          "co2_ppm": [
+            590.0,
+            600.0
+          ],
+          "temp_c": [
+            26.10551613641566,
+            27.28046082246128
+          ],
+          "rh_pct": [
+            55.94720378423743,
+            59.41863126573587
+          ]
+        },
+        "status": "pass"
+      },
+      "pms5003.csv": {
+        "samples": 22,
+        "span_s": 25.707,
+        "max_gap_s": 2.369,
+        "achieved_hz": 0.817,
+        "ranges": {
+          "pm1_0_ugm3": [
+            0.0,
+            0.0
+          ],
+          "pm2_5_ugm3": [
+            0.0,
+            1.0
+          ],
+          "pm10_ugm3": [
+            1.0,
+            2.0
+          ],
+          "pm1_0_cf1": [
+            0.0,
+            0.0
+          ],
+          "pm2_5_cf1": [
+            0.0,
+            1.0
+          ],
+          "pm10_cf1": [
+            1.0,
+            2.0
+          ]
+        },
+        "status": "pass"
+      },
+      "thermal": {
+        "samples": 29,
+        "span_s": 26.683,
+        "max_gap_s": 1.323,
+        "achieved_hz": 1.049,
+        "status": "pass",
+        "shape": [
+          29,
+          24,
+          32
+        ],
+        "range_c": [
+          24.0516414642334,
+          37.04717254638672
+        ],
+        "checkerboard_suspect_frame_indices": [],
+        "max_checkerboard_median_gap_c": 0.8208732604980469
+      },
+      "camera": {
+        "samples": 29,
+        "span_s": 27.155,
+        "max_gap_s": 1.253,
+        "achieved_hz": 1.031,
+        "status": "pass",
+        "decoded_images": 29,
+        "image_sizes": [
+          [
+            4608,
+            2592
+          ]
+        ]
+      },
+      "audio": {
+        "status": "pass",
+        "seconds": 28.5,
+        "channels": 2,
+        "rate_hz": 48000,
+        "active_channel": 0,
+        "ac_rms": [
+          0.013333920642860257,
+          0.0
+        ],
+        "clipped_fraction": [
+          0.0,
+          0.0
+        ],
+        "dc_mean": [
+          -0.05645642542699624,
+          0.0
+        ]
+      }
+    },
+    "notes": [
+      "Thermal capture is about 1.05 Hz although the configured target is 4 Hz; this validates data capture, not 4 Hz performance.",
+      "Preparation sanity check: zero particle readings and the unused silent audio channel are valid; calibration/framing are not established."
+    ],
+    "quality_warnings": [],
+    "failed_streams": []
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "status": "ready_for_manual_start",
+  "started_at_utc": "2026-09-06T11:31:53.909819+00:00",
+  "manual_command": "python scripts/ops/rig_control.py start --seconds 0 --snapshot-interval 10; if ($LASTEXITCODE -eq 0) { python scripts/ops/rig_control.py watch }",
+  "network": {
+    "windows": {
+      "Ssid": "CookingRig",
+      "State": "On",
+      "Band": "TwoPointFourGigahertz",
+      "Authentication": "Wpa2",
+      "Clients": 1,
+      "ClientDevices": [
+        {
+          "Mac": "2c:cf:67:3f:b8:3b",
+          "Addresses": [
+            "cooking-pi",
+            "192.168.137.68"
+          ]
+        }
+      ],
+      "Upstream": "Rieslingfreunde",
+      "Connectivity": "InternetAccess"
+    },
+    "pi": {
+      "connection": "CookingRig-laptop",
+      "uuid": "a2d7a07e-650e-48e1-b035-65ccedddf711",
+      "ssid": "CookingRig",
+      "mac": "2C:CF:67:3F:B8:3B",
+      "ipv4": [
+        "192.168.137.68"
+      ],
+      "idle": true,
+      "idle_error": null
+    }
+  },
+  "setup": {
+    "hostname": "cooking-pi",
+    "python": "/home/valle/Documents/cooking_arm/.venv/bin/python",
+    "recorder": "/home/valle/Documents/cooking_arm/code/rasp_pi/record_session_pi.py",
+    "capture_pids": [],
+    "microphone": "**** List of CAPTURE Hardware Devices ****\ncard 2: sndrpigooglevoi [snd_rpi_googlevoicehat_soundcar], device 0: Google voiceHAT SoundCard HiFi voicehat-hifi-0 [Google voiceHAT SoundCard HiFi voicehat-hifi-0]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0",
+    "camera": "Available cameras\n-----------------\n0 : imx708 [4608x2592 10-bit RGGB] (/base/axi/pcie@1000120000/rp1/i2c@88000/imx708@1a)\n    Modes: 'SRGGB10_CSI2P' : 1536x864 [120.13 fps - (768, 432)/3072x1728 crop]\n                             2304x1296 [56.03 fps - (0, 0)/4608x2592 crop]\n                             4608x2592 [14.35 fps - (0, 0)/4608x2592 crop]",
+    "desktop": "Signed in: yes\nSubscribed to events: yes\nScreen sharing: allowed (0 sessions active)\nRemote shell: allowed (0 sessions active)",
+    "snapshot_option_installed": true,
+    "issues": []
+  },
+  "test_run_id": "rig_20260906_133158_1c967071",
+  "session": "/home/valle/Documents/cooking_arm/logs/session_20260906_133159",
+  "validation_path": "C:\\Users\\valen\\Documents\\Code\\cooking\\output\\rig_preparation\\prepare_20260906_133153_34a00e\\validation.json",
+  "finished_at_utc": "2026-09-06T11:32:35.144536+00:00",
+  "raw_files_downloaded": false,
+  "experiment_started": false,
+  "terminal": {
+    "pid": 33328,
+    "cwd": "C:\\Users\\valen\\Documents\\Code\\cooking",
+    "ready": true,
+    "manual_command": "python scripts/ops/rig_control.py start --seconds 0 --snapshot-interval 10; if ($LASTEXITCODE -eq 0) { python scripts/ops/rig_control.py watch }"
+  }
+}
