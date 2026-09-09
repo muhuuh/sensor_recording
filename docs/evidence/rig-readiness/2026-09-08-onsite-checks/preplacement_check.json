@@ -1,0 +1,165 @@
+{
+  "date": "2026-09-08",
+  "scope": "Pre-placement hardware check at the company; not a robot-off/on baseline",
+  "connection": "Tailscale and SSH recovered after ExpressVPN disconnect and human hotspot off/on; CookingRig-laptop confirmed on Pi",
+  "run_id": "rig_20260908_092606_0fd949f4",
+  "session": "/home/valle/Documents/cooking_arm/logs/session_20260908_092606",
+  "recorder_exit_code": 0,
+  "validator_exit": 1,
+  "stream_results": {
+    "bme680.csv": {
+      "samples": 24,
+      "span_s": 27.632,
+      "max_gap_s": 1.423,
+      "achieved_hz": 0.832,
+      "ranges": {
+        "temp_c": [
+          24.1790234375,
+          24.62375
+        ],
+        "rh_pct": [
+          54.65861210784392,
+          56.50182806741069
+        ],
+        "pressure_hpa": [
+          958.7133809942071,
+          958.7613472335089
+        ],
+        "gas_res_ohm": [
+          12110.0,
+          477752.0
+        ]
+      },
+      "status": "pass"
+    },
+    "scd4x.csv": {
+      "samples": 5,
+      "span_s": 19.227,
+      "max_gap_s": 5.294,
+      "achieved_hz": 0.208,
+      "ranges": {
+        "co2_ppm": [
+          659.0,
+          697.0
+        ],
+        "temp_c": [
+          23.60608834973678,
+          23.80102235446708
+        ],
+        "rh_pct": [
+          65.29182879377431,
+          68.84412909132524
+        ]
+      },
+      "status": "pass"
+    },
+    "pms5003.csv": {
+      "status": "fail",
+      "error": "Missing sequence or non-increasing timestamps"
+    },
+    "thermal": {
+      "samples": 24,
+      "span_s": 27.632,
+      "max_gap_s": 1.423,
+      "achieved_hz": 0.832,
+      "status": "pass",
+      "shape": [
+        24,
+        24,
+        32
+      ],
+      "range_c": [
+        23.09986114501953,
+        31.688682556152344
+      ],
+      "checkerboard_suspect_frame_indices": [],
+      "max_checkerboard_median_gap_c": 0.544830322265625
+    },
+    "camera": {
+      "samples": 24,
+      "span_s": 27.457,
+      "max_gap_s": 1.525,
+      "achieved_hz": 0.838,
+      "status": "pass",
+      "decoded_images": 24,
+      "image_sizes": [
+        [
+          4608,
+          2592
+        ]
+      ]
+    },
+    "audio": {
+      "status": "pass",
+      "seconds": 28.75,
+      "channels": 2,
+      "rate_hz": 48000,
+      "active_channel": 0,
+      "ac_rms": [
+        0.013227153827273517,
+        0.0
+      ],
+      "clipped_fraction": [
+        0.0,
+        0.0
+      ],
+      "dc_mean": [
+        -0.05656868766563526,
+        0.0
+      ]
+    },
+    "audio_usb": {
+      "status": "pass",
+      "seconds": 28.75,
+      "frames": 1380009,
+      "channels": 1,
+      "rate_hz": 48000,
+      "sample_width_bytes": 3,
+      "peak_dbfs": -10.516895037469931,
+      "ac_rms": 0.03185450215707448,
+      "dc_mean": -1.7402767110136745e-05,
+      "clipped_samples": 0,
+      "longest_zero_run_samples": 1,
+      "device": "hw:CARD=II,DEV=0",
+      "identity": {
+        "device": "hw:CARD=II,DEV=0",
+        "card_id": "II",
+        "model": "RODE VideoMic GO II",
+        "usb_id": "19f7:001c",
+        "capture_status": "closed"
+      },
+      "mixer_before": {
+        "exit_code": 0,
+        "output": "numid=4,iface=MIXER,name='PCM Playback Switch'\n  ; type=BOOLEAN,access=rw------,values=1\n  : values=on\nnumid=5,iface=MIXER,name='PCM Playback Volume'\n  ; type=INTEGER,access=rw---R--,values=1,min=0,max=60,step=0\n  : values=37\n  | dBminmax-min=-60.00dB,max=0.00dB\nnumid=6,iface=MIXER,name='Mic Playback Switch'\n  ; type=BOOLEAN,access=rw------,values=1\n  : values=off\nnumid=3,iface=MIXER,name='Mic Capture Volume'\n  ; type=INTEGER,access=rw---R--,values=1,min=0,max=24,step=0\n  : values=24\n  | dBminmax-min=0.00dB,max=24.00dB\nnumid=1,iface=PCM,name='Capture Channel Map'\n  ; type=INTEGER,access=r--v-R--,values=1,min=0,max=36,step=0\n  : values=0\n  | container\n    | chmap-fixed=MONO\nnumid=2,iface=PCM,name='Playback Channel Map'\n  ; type=INTEGER,access=r--v-R--,values=2,min=0,max=36,step=0\n  : values=0,0\n  | container\n    | chmap-fixed=FL,FR\n"
+      },
+      "audio_start_t_ns": 1788852368758154804,
+      "synchronization": "Independent device clock; no sample alignment or drift correction applied",
+      "launch_offset_from_i2s_s": 0.000865667
+    }
+  },
+  "pms_serial_probe": {
+    "port": "/dev/serial/by-id/usb-1a86_USB2.0-Serial-if00-port0",
+    "baud": 9600,
+    "duration_s": 10.027,
+    "bytes_received": 0,
+    "pms_headers": 0,
+    "first_64_bytes_hex": "",
+    "serial_commands_sent": false
+  },
+  "clock_correction": {
+    "pi_epoch_before": 1788717826.3660622,
+    "pi_epoch_after": 1788852344.459181,
+    "date_output": "Tue  8 Sep 07:25:44 UTC 2026",
+    "automatic_ntp_left_enabled": true,
+    "laptop_epoch_after": 1788852344.9739175,
+    "reference": "Laptop UTC agreed with independent clock tool; manual wall-clock correction, not NTP synchronization"
+  },
+  "raw_files_downloaded": false,
+  "ready_terminal_opened": false,
+  "limits": [
+    "PMS produced no samples and no serial bytes; physical check pending.",
+    "RODE gain +24 dB observed after reconnection, unchanged in this test; September 6 home +12 dB did not persist to this session.",
+    "NTP enabled but not synchronized; manual clock correction is not a durable sync fix.",
+    "Camera framing, listening, placement, calibration, and robot condition comparisons remain unverified."
+  ]
+}

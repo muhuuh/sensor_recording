@@ -1,4 +1,4 @@
-param([ValidateSet('On','Status')][string]$Action = 'Status')
+param([ValidateSet('On','Off','Status')][string]$Action = 'Status')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 [Windows.Networking.Connectivity.NetworkInformation, Windows.Networking.Connectivity, ContentType=WindowsRuntime] | Out-Null
@@ -20,12 +20,18 @@ $profile = [Windows.Networking.Connectivity.NetworkInformation]::GetInternetConn
 if ($null -eq $profile -or [string]$profile.GetNetworkConnectivityLevel() -ne 'InternetAccess') { throw 'Connect the laptop to working internet first.' }
 $manager = [Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager]::CreateFromConnectionProfile($profile)
 $config = $manager.GetCurrentAccessPointConfiguration()
+if ($Action -in @('On','Off') -and $config.Ssid -ne 'CookingRig') { throw 'Configured hotspot name differs from CookingRig; refusing to change an unrelated network.' }
 if ($Action -eq 'On') {
-    if ($manager.GetCurrentAccessPointConfiguration().Ssid -ne 'CookingRig') { throw 'Configured hotspot name differs from CookingRig; refusing to enable an unrelated network.' }
     if ([string]$manager.TetheringOperationalState -eq 'Off') {
         $result = Wait-RigAsync ($manager.StartTetheringAsync()) ([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult])
         if ([string]$result.Status -ne 'Success') { throw ('Hotspot start failed: ' + [string]$result.Status) }
     }
+}
+if ($Action -eq 'Off' -and [string]$manager.TetheringOperationalState -ne 'Off') {
+    # Caller must finish Pi shutdown before removing its network connection.
+    $result = Wait-RigAsync ($manager.StopTetheringAsync()) ([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult])
+    if ([string]$result.Status -ne 'Success') { throw ('Hotspot stop failed: ' + [string]$result.Status) }
+    if ([string]$manager.TetheringOperationalState -ne 'Off') { throw 'Hotspot stop returned, but Off state is not confirmed.' }
 }
 $config = $manager.GetCurrentAccessPointConfiguration()
 [pscustomobject]@{Ssid=$config.Ssid; State=[string]$manager.TetheringOperationalState; Band=[string]$config.Band; Authentication=[string]$config.AuthenticationKind; Clients=$manager.ClientCount; ClientDevices=@($manager.GetTetheringClients() | ForEach-Object { [pscustomobject]@{Mac=$_.MacAddress; Addresses=@($_.HostNames | ForEach-Object { $_.CanonicalName })} }); Upstream=$profile.ProfileName; Connectivity=[string]$profile.GetNetworkConnectivityLevel()} | ConvertTo-Json -Depth 5

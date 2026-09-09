@@ -62,6 +62,34 @@ class ReadinessChecks(unittest.TestCase):
 
 
 class PreparationGuards(unittest.TestCase):
+    def test_boot_reconnect_after_old_one_minute_limit_is_accepted(self):
+        state={'idle':True}
+        with mock.patch.object(prep,'pi_prepare',side_effect=[RuntimeError('connect timed out'),state]), mock.patch.object(prep.time,'monotonic',side_effect=[0,75,75,75]), mock.patch.object(prep.time,'sleep'):
+            self.assertEqual(prep.wait_network(),state)
+
+    def test_boot_wait_still_times_out_and_preserves_active_capture(self):
+        with mock.patch.object(prep,'pi_prepare',side_effect=RuntimeError('connect timed out')), mock.patch.object(prep.time,'monotonic',side_effect=[0,300]):
+            with self.assertRaisesRegex(RuntimeError,'expired after 300'):
+                prep.wait_network()
+        with mock.patch.object(prep,'pi_prepare',return_value={'idle':False,'idle_error':'recorder active'}), mock.patch.object(prep.time,'sleep') as sleep:
+            with self.assertRaisesRegex(RuntimeError,'EXISTING_CAPTURE'):
+                prep.wait_network()
+            sleep.assert_not_called()
+
+    def test_authentication_failure_does_not_wait_for_boot(self):
+        with mock.patch.object(prep,'pi_prepare',side_effect=RuntimeError('Permission denied (publickey)')), mock.patch.object(prep.time,'sleep') as sleep:
+            with self.assertRaisesRegex(RuntimeError,'Permission denied'):
+                prep.wait_network()
+            sleep.assert_not_called()
+
+    def test_hotspot_clients_are_refreshed_after_boot_before_switching(self):
+        state=dict(idle=True,ssid='CookingRig',connection='CookingRig-laptop',mac='aa:bb',ipv4=['192.168.137.7'])
+        empty=dict(Ssid='CookingRig',State='On',ClientDevices=[])
+        joined=dict(Ssid='CookingRig',State='On',ClientDevices=[dict(Mac='aa:bb',Addresses=['192.168.137.7'])])
+        with mock.patch.object(prep,'hotspot',side_effect=[empty,joined,joined]), mock.patch.object(prep.subprocess,'run',return_value=mock.Mock(returncode=0,stdout=b'{"BackendState":"Running"}')), mock.patch.object(prep,'wait_network',return_value=state), mock.patch.object(prep,'pi_prepare') as remote:
+            self.assertEqual(prep.ensure_network()['pi'],state)
+            remote.assert_not_called()
+
     def test_hotspot_requires_actual_pi_client_match(self):
         state=dict(ssid='CookingRig',connection='CookingRig-laptop',mac='aa:bb:cc:dd:ee:ff',ipv4=['192.168.137.7'])
         ap=dict(Ssid='CookingRig',State='On',ClientDevices=[dict(Mac='AA-BB-CC-DD-EE-FF',Addresses=['192.168.137.7'])])

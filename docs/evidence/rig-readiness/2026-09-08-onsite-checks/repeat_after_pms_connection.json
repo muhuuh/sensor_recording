@@ -1,0 +1,190 @@
+{
+  "run_id": "rig_20260908_092946_bfa83516",
+  "session": "/home/valle/Documents/cooking_arm/logs/session_20260908_092946",
+  "validator_exit": 1,
+  "report": {
+    "session": "session_20260908_092946",
+    "raw_directory": "/home/valle/Documents/cooking_arm/logs/session_20260908_092946",
+    "status": "fail",
+    "scope": "File integrity and basic live signal checks, not calibration or robot readiness",
+    "expected_seconds": 30.0,
+    "streams": {
+      "bme680.csv": {
+        "status": "fail",
+        "error": "[Errno 2] No such file or directory: '/home/valle/Documents/cooking_arm/logs/session_20260908_092946/bme680.csv'"
+      },
+      "scd4x.csv": {
+        "samples": 5,
+        "span_s": 20.063,
+        "max_gap_s": 5.503,
+        "achieved_hz": 0.199,
+        "ranges": {
+          "co2_ppm": [
+            646.0,
+            660.0
+          ],
+          "temp_c": [
+            26.185626001373308,
+            27.277790493629354
+          ],
+          "rh_pct": [
+            61.84023804074159,
+            65.6290531776913
+          ]
+        },
+        "status": "pass"
+      },
+      "pms5003.csv": {
+        "samples": 17,
+        "span_s": 27.355,
+        "max_gap_s": 6.375,
+        "achieved_hz": 0.585,
+        "ranges": {
+          "pm1_0_ugm3": [
+            0.0,
+            0.0
+          ],
+          "pm2_5_ugm3": [
+            0.0,
+            0.0
+          ],
+          "pm10_ugm3": [
+            0.0,
+            0.0
+          ],
+          "pm1_0_cf1": [
+            0.0,
+            0.0
+          ],
+          "pm2_5_cf1": [
+            0.0,
+            0.0
+          ],
+          "pm10_cf1": [
+            0.0,
+            0.0
+          ]
+        },
+        "status": "pass"
+      },
+      "thermal": {
+        "samples": 36,
+        "span_s": 27.355,
+        "max_gap_s": 1.184,
+        "achieved_hz": 1.279,
+        "status": "pass",
+        "shape": [
+          36,
+          24,
+          32
+        ],
+        "range_c": [
+          23.227968215942383,
+          30.092653274536133
+        ],
+        "checkerboard_suspect_frame_indices": [],
+        "max_checkerboard_median_gap_c": 0.7003250122070312
+      },
+      "camera": {
+        "samples": 30,
+        "span_s": 27.467,
+        "max_gap_s": 1.381,
+        "achieved_hz": 1.056,
+        "status": "pass",
+        "decoded_images": 30,
+        "image_sizes": [
+          [
+            4608,
+            2592
+          ]
+        ]
+      },
+      "audio": {
+        "status": "pass",
+        "seconds": 27.875,
+        "channels": 2,
+        "rate_hz": 48000,
+        "active_channel": 0,
+        "ac_rms": [
+          0.013486284524752217,
+          0.0
+        ],
+        "clipped_fraction": [
+          0.0,
+          0.0
+        ],
+        "dc_mean": [
+          -0.05652431291293421,
+          0.0
+        ]
+      },
+      "audio_usb": {
+        "status": "pass",
+        "seconds": 28.0,
+        "frames": 1344003,
+        "channels": 1,
+        "rate_hz": 48000,
+        "sample_width_bytes": 3,
+        "peak_dbfs": -1.786491675916009,
+        "ac_rms": 0.01987054366649823,
+        "dc_mean": -2.4494773182206315e-05,
+        "clipped_samples": 0,
+        "longest_zero_run_samples": 1,
+        "device": "hw:CARD=II,DEV=0",
+        "identity": {
+          "device": "hw:CARD=II,DEV=0",
+          "card_id": "II",
+          "model": "RODE VideoMic GO II",
+          "usb_id": "19f7:001c",
+          "capture_status": "closed"
+        },
+        "mixer_before": {
+          "exit_code": 0,
+          "output": "numid=4,iface=MIXER,name='PCM Playback Switch'\n  ; type=BOOLEAN,access=rw------,values=1\n  : values=on\nnumid=5,iface=MIXER,name='PCM Playback Volume'\n  ; type=INTEGER,access=rw---R--,values=1,min=0,max=60,step=0\n  : values=37\n  | dBminmax-min=-60.00dB,max=0.00dB\nnumid=6,iface=MIXER,name='Mic Playback Switch'\n  ; type=BOOLEAN,access=rw------,values=1\n  : values=off\nnumid=3,iface=MIXER,name='Mic Capture Volume'\n  ; type=INTEGER,access=rw---R--,values=1,min=0,max=24,step=0\n  : values=24\n  | dBminmax-min=0.00dB,max=24.00dB\nnumid=1,iface=PCM,name='Capture Channel Map'\n  ; type=INTEGER,access=r--v-R--,values=1,min=0,max=36,step=0\n  : values=0\n  | container\n    | chmap-fixed=MONO\nnumid=2,iface=PCM,name='Playback Channel Map'\n  ; type=INTEGER,access=r--v-R--,values=2,min=0,max=36,step=0\n  : values=0,0\n  | container\n    | chmap-fixed=FL,FR\n"
+        },
+        "audio_start_t_ns": 1788852589004969876,
+        "synchronization": "Independent device clock; no sample alignment or drift correction applied",
+        "launch_offset_from_i2s_s": 0.000881296
+      }
+    },
+    "notes": [
+      "Thermal capture is about 1.28 Hz although the configured target is 4 Hz; this validates data capture, not 4 Hz performance.",
+      "Both microphones use independent clocks. Audio metadata records host launch times, not measured hardware sample synchronization or drift.",
+      "Seven-stream preparation: zero particles and the I2S unused silent channel are valid; RODE is mono. Calibration, robot acoustics and framing are not established."
+    ],
+    "quality_warnings": [],
+    "failed_streams": [
+      "bme680.csv",
+      "bme680.csv: missing/invalid temp_c",
+      "bme680.csv: missing/invalid rh_pct",
+      "bme680.csv: missing/invalid pressure_hpa",
+      "bme680.csv: missing/invalid gas_res_ohm",
+      "bme680.csv: basic stream check did not pass",
+      "bme680.csv: long sample gap",
+      "pms5003.csv: long sample gap",
+      "Empty recorded stream: bme"
+    ]
+  },
+  "context": {
+    "purpose": "Repeat pre-placement hardware check after human connected previously disconnected PMS",
+    "human_report": "PMS had not been connected; now fixed",
+    "after_test_i2c_scan": [
+      "0x33",
+      "0x62"
+    ],
+    "power_flags": "0x0",
+    "shutdown": {
+      "idle_verified": true,
+      "shutdown_command_exit": 0,
+      "ssh_connection_closed_after_acknowledgement": true,
+      "physical_power_off_requires_human_check": true
+    },
+    "next": "Power-disconnected BME680 wiring check; reboot, recheck clock and gain, then repeat after correction",
+    "notes": [
+      "PMS supplies 17 zero-particle samples; zeros are valid, but max gap 6.375 s remains flagged by preparation.",
+      "BME680 worked in prior capture but is now absent from I2C and this recording.",
+      "RODE has zero clipped samples but peak -1.79 dBFS at +24 dB leaves little headroom; lower gain before accepting louder conditions.",
+      "No raw transfer; no ready terminal; rig not mounted in robot."
+    ]
+  }
+}

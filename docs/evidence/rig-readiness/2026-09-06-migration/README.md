@@ -26,4 +26,4 @@ Original detailed records remain in the historical cooking repository under outp
 - [Verification summary and final helper hashes](verification.json) distinguish migrated files from the two deliberately adapted controller/test files.
 - No capture, raw download, network change, Pi installation change, new ready terminal, robot operation, Git initialization, commit or push was performed for this migration. The supplied research DOCX and historical source repository code remain intact.
 
-The migration's next step, fresh preparation in this project, was subsequently completed in the seven-stream test linked above. Human observation and company/robot tests remain in the [active backlog](../../../plans/rig_readiness_backlog.md). Current handoff: [working scratchpad](../../scratchpads/rig_readiness_scratchpad.md).
+The migration's next step, fresh preparation in this project, was subsequently completed in the seven-stream test linked above. Human observation and company/robot tests remain in the [active backlog](../../../../plans/rig_readiness_backlog.md). Current handoff: [working scratchpad](../../../scratchpads/rig_readiness_scratchpad.md).

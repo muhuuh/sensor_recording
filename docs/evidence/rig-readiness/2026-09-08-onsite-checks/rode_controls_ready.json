@@ -1,0 +1,50 @@
+{
+  "date": "2026-09-08",
+  "scope": "Controls preparation and pre-placement ambient hardware check; not robot acoustic acceptance",
+  "app": {
+    "name": "RODE Central 2.0.111",
+    "source": "https://update.rode.com/central/RODE_Central_WIN.zip",
+    "signature": "Valid, Freedman Electronics Pty Ltd",
+    "repair": "Installer hung at SRSetRestorePoint (1603). Per-install MSIFASTINSTALL=1 skipped restore-point creation; exit 0. Normal installer rollback retained.",
+    "log": "output/software/rode-central/install-no-restorepoint.log",
+    "firmware": "1.1.9; no update performed"
+  },
+  "controls": {
+    "initial_laptop": "Gain12, pad OFF, HPF75 ON, HF boost OFF, direct monitor OFF",
+    "after_change_and_laptop_usb_replug": "Gain12, pad ON, HPF OFF, HF boost OFF, direct monitor OFF",
+    "pi_reconnection_gain_db": 24,
+    "pi_gain_0_write_readback": "pass",
+    "pi_start_gain_12_write_readback": "pass",
+    "saved_alsa_gain_before_db": 24,
+    "saved_alsa_gain_after_db": 12,
+    "other_saved_sound_cards_unchanged": true,
+    "backup": "/home/valle/Documents/cooking_arm/control/backups/rode_state_20260908_102108/asound.state",
+    "limits": "Pad/filter readback only verified in Central after laptop replug, not through Pi ALSA. Subsequent Pi reboot/replug after ALSA save not tested; use explicit gain-on-start. Central HPF labels75/100 differ from guide75/150; HPF left OFF."
+  },
+  "diagnostic": {
+    "run_id": "rig_20260908_101917_c7309893",
+    "session": "/home/valle/Documents/cooking_arm/logs/session_20260908_101917",
+    "label": "controls_preflight",
+    "requested_seconds": 30,
+    "snapshot_interval_seconds": 10,
+    "all_seven_streams": "pass",
+    "validator_exit": 0,
+    "usb_gain_db": 12,
+    "usb_seconds": 27.75,
+    "usb_peak_dbfs": -33.90266,
+    "usb_clipped_samples": 0,
+    "thermal_hz": 1.229,
+    "report": "output/rig_control/rig_20260908_101917_c7309893/validation_on_pi.json",
+    "raw_files_downloaded": false
+  },
+  "local_tests": "42 passed; active-capture protection, gain bounds/readback, pinned validation without fetch/start",
+  "handoff": {
+    "pi_hotspot_on_and_idle_verified": true,
+    "gain_db": 12,
+    "terminal_pid_at_creation": 28884,
+    "cwd": "C:/Users/valen/Documents/Code/sensor_recording",
+    "report": "output/rig_preparation/handoff_20260908_102153/preparation.json",
+    "used_same_completed_diagnostic": true
+  },
+  "remaining": "Robot mounting/framing/listening and cooking acceptance. NTP unsynchronized; Pi UTC checked near current UTC before test. No shutdown, robot movement, commit or push."
+}

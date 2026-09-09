@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "archive_scope": "non_vision_subset",
+  "analysis_status": "not_started",
+  "source_manifest_sha256": "9a1cb2b37821d2e2766d2895d90add99c09ffa122bf483a59a9779dbf6d23948",
+  "source_manifest_path": "output/operations/control/usb_import_9a1cb2b37821/pi_sha256_manifest.json",
+  "import_receipt": "output/operations/control/usb_import_9a1cb2b37821/transfer_verification.json",
+  "omissions": "camera_frames/ and mlx90640.npz intentionally omitted from USB at user request; complete originals recorded as preserved on Pi",
+  "sessions": {
+    "session_20260909_142638": {
+      "run_id": "rig_20260909_142638_d4711735",
+      "raw_path": "raw_logs/pi_sessions/session_20260909_142638",
+      "archive_scope": "non_vision_subset",
+      "files": {
+        "audio.wav": {
+          "bytes": 195696044,
+          "sha256": "6e283d4d9507602567db23ed722f6130ac150a177ab85ba947d9398c1c87dd49"
+        },
+        "audio_arecord.log": {
+          "bytes": 174,
+          "sha256": "5db9b2196e1bdfbb798fd9dc74345656a64a1b05b6abde689d199328bebb413e"
+        },
+        "audio_meta.json": {
+          "bytes": 838,
+          "sha256": "a3e5a3e921c4c6e215fa08481544c2b6de6b4420939672ebd15267ccd8785a34"
+        },
+        "audio_usb.wav": {
+          "bytes": 73386068,
+          "sha256": "14d15506bbad7e969bc8a99de5cbfc8f4d841a29511e2b37c773a7feb4a03f49"
+        },
+        "audio_usb_arecord.log": {
+          "bytes": 186,
+          "sha256": "7273fac4b6f19c7df304ea23ad8e70be4db5770ebcdef65471150e7f3f30e472"
+        },
+        "audio_usb_meta.json": {
+          "bytes": 1832,
+          "sha256": "5673b3d69975c3840dbed91f4ab4bbd44082bf4408ecfe8ef70a8a1b6728b3dd"
+        },
+        "bme680.csv": {
+          "bytes": 39737,
+          "sha256": "5d56091fe4bec4c5673813158ac8e34a24b07e295809d3b8c0e68c9e159c94d8"
+        },
+        "meta.json": {
+          "bytes": 492,
+          "sha256": "12787c431828d473ff3d01c1806f426be888ad99832e951671fdede014a5f232"
+        },
+        "pms5003.csv": {
+          "bytes": 12543,
+          "sha256": "c314da39fe35ab28ed4500b388f2424fa61a15e41a687ca9b026a4341f3f53d0"
+        },
+        "record.log": {
+          "bytes": 44747,
+          "sha256": "8404597c0e62a7c08b1a2fb0e0236f1b30ee63a70d0d0cbc166b49114f96db9b"
+        },
+        "scd4x.csv": {
+          "bytes": 6240,
+          "sha256": "75f138ae82e774c892952fb11badd76912549522df35ba7d4171ad84d3a65ff1"
+        }
+      },
+      "file_count": 11,
+      "bytes": 269188901,
+      "omitted_files": 503,
+      "omitted_bytes": 388408788
+    },
+    "session_20260909_143744": {
+      "run_id": "rig_20260909_143744_9849a3ab",
+      "raw_path": "raw_logs/pi_sessions/session_20260909_143744",
+      "archive_scope": "non_vision_subset",
+      "files": {
+        "audio.wav": {
+          "bytes": 82320044,
+          "sha256": "ce57257491fa765d95c41370ca6d44e12738444356882565807eaa93e590f0cf"
+        },
+        "audio_arecord.log": {
+          "bytes": 174,
+          "sha256": "8d865341ece69ad239aeae0def4854808f5602600049e55eebbf802693b847cf"
+        },
+        "audio_meta.json": {
+          "bytes": 839,
+          "sha256": "8f1e1a42797b1fa05cc9af97d5deade7ccf97e3a6c4be5635a57e0ae873a5fdb"
+        },
+        "audio_usb.wav": {
+          "bytes": 30870104,
+          "sha256": "15b6734a655227cf1bb7fe2773bfa570159062a0574e0d62d385443687e1f099"
+        },
+        "audio_usb_arecord.log": {
+          "bytes": 186,
+          "sha256": "5a95fc2489a98bd9f3e500606ed3763f1bbf2d73490ce69b5f8e8e7241fdee5f"
+        },
+        "audio_usb_meta.json": {
+          "bytes": 1833,
+          "sha256": "d49d8a16e72536e4db4687f2d2701f7f9febeb8b55b35639dea242120bc95174"
+        },
+        "bme680.csv": {
+          "bytes": 16801,
+          "sha256": "8877f0fc956802de801e8b3b48fb3b0ca2d5a65997a9e135898705b164956dcd"
+        },
+        "meta.json": {
+          "bytes": 492,
+          "sha256": "1158867d65e44393f66161429be190675fe0850acd16814ef8f797db83d03da2"
+        },
+        "pms5003.csv": {
+          "bytes": 5248,
+          "sha256": "adea37e98f087b36e977795e8c92f8672fffd461db64b7d8b91b04cde0b0811e"
+        },
+        "record.log": {
+          "bytes": 19519,
+          "sha256": "572c89e29b011e6b6f7836b6f29e148482a0b63d4acb1a5ccb3697f609ef2882"
+        },
+        "scd4x.csv": {
+          "bytes": 2647,
+          "sha256": "4e2074f3952587512124e927f1dea319902ea3e856365ca0158ae496f3b224b7"
+        }
+      },
+      "file_count": 11,
+      "bytes": 113237887,
+      "omitted_files": 212,
+      "omitted_bytes": 158024313
+    },
+    "session_20260909_144641": {
+      "run_id": "rig_20260909_144641_90d74924",
+      "raw_path": "raw_logs/pi_sessions/session_20260909_144641",
+      "archive_scope": "non_vision_subset",
+      "files": {
+        "audio.wav": {
+          "bytes": 188736044,
+          "sha256": "4d3073423c46c6e937405dfbdf538889e8b4e7c3eb45beae49058f4e2d5042ea"
+        },
+        "audio_arecord.log": {
+          "bytes": 212,
+          "sha256": "16236e4263ff75f5c9f392f8b8d3a9242dac3ea3b386a7da2caf64ebcb6b1a60"
+        },
+        "audio_meta.json": {
+          "bytes": 838,
+          "sha256": "4b435937e4d92f37ea34c4af9ae0a3762a119d15d92bd88a1073210cb93d681f"
+        },
+        "audio_usb.wav": {
+          "bytes": 70776143,
+          "sha256": "edfb67f41ca827b3ea45f04b619bd26648f147236686eaef18a2109fa6dcbde6"
+        },
+        "audio_usb_arecord.log": {
+          "bytes": 224,
+          "sha256": "abeda0d033fc0a765756e7f0e844d10b159a36648bd2a8727940ce8316a00d35"
+        },
+        "audio_usb_meta.json": {
+          "bytes": 1832,
+          "sha256": "d32941f553bf0c385d2d767e09d12487324915acf3f5b77b84d8d76c9704fef8"
+        },
+        "bme680.csv": {
+          "bytes": 38477,
+          "sha256": "34878eb7d5e1cf17d5e1e82d33294d3a4e9d6e595ad3252ca40c60133f0eef94"
+        },
+        "meta.json": {
+          "bytes": 492,
+          "sha256": "9a0db10a97be0404a571ffb1355620d923915a9903885b0ac63d1bb58aab3df5"
+        },
+        "pms5003.csv": {
+          "bytes": 12718,
+          "sha256": "60fde58d4fed39167103f266f1ac5c1a57e94680a29f9eeab3fac6ce13f8ded5"
+        },
+        "record.log": {
+          "bytes": 42941,
+          "sha256": "274267e3bbd79b4948ad73fff265af74bf82a39d2a7bcb336082d767029946e3"
+        },
+        "scd4x.csv": {
+          "bytes": 5972,
+          "sha256": "69893c1b89277dc372348e243517eeb320f5b085b56fb6a39f24ed6ed4b7b912"
+        }
+      },
+      "file_count": 11,
+      "bytes": 259615893,
+      "omitted_files": 489,
+      "omitted_bytes": 332906879
+    },
+    "session_20260909_145805": {
+      "run_id": "rig_20260909_145805_a6301242",
+      "raw_path": "raw_logs/pi_sessions/session_20260909_145805",
+      "archive_scope": "non_vision_subset",
+      "files": {
+        "audio.wav": {
+          "bytes": 161904044,
+          "sha256": "49542bdb0badea5de1127be74d2f2b4c9c0fa0d38a9b164ab282bd874b053326"
+        },
+        "audio_arecord.log": {
+          "bytes": 212,
+          "sha256": "15f4c5602bf16a60901f771d5505ab164904101fb4097d167d724bcc97df0834"
+        },
+        "audio_meta.json": {
+          "bytes": 838,
+          "sha256": "ec73d034a344b830c1b19919750a64d1de4926935dc536bfe51889c2668c5ce9"
+        },
+        "audio_usb.wav": {
+          "bytes": 60714185,
+          "sha256": "1d35401e64932e8e0680da4ae1f1893ffa74caec3038ad5839c276096b4f4144"
+        },
+        "audio_usb_arecord.log": {
+          "bytes": 224,
+          "sha256": "8120cf44c93957cd422952fdf9faeb51d0d00db324b148b0467d88259ee56471"
+        },
+        "audio_usb_meta.json": {
+          "bytes": 1832,
+          "sha256": "57b292f2eac548417e64344227f4efd888d137433cd21cd1ced6f8c94a494339"
+        },
+        "bme680.csv": {
+          "bytes": 32871,
+          "sha256": "e80fe3fb31edb71607740a08e96a4fc3bd8ced3ac34a9c35550319f30ca5a968"
+        },
+        "meta.json": {
+          "bytes": 492,
+          "sha256": "3cc00e86b841ffabf0340e9c5a8c5ccb6177b56b20103079ee751e44c03f0f33"
+        },
+        "pms5003.csv": {
+          "bytes": 13345,
+          "sha256": "bfd60c6269122eab269d3e52d07ab0aedaa1b0887b82d99cd9ba54cc2089bf1a"
+        },
+        "record.log": {
+          "bytes": 37676,
+          "sha256": "51a6c92cbcb11c41a7b163cd5c728d039b09cc83468da24cd95f81a46521bd05"
+        },
+        "scd4x.csv": {
+          "bytes": 5199,
+          "sha256": "65437b74df20c8b20450c0655662b0d1ac5a3dad703b767718c128c4c8614db8"
+        }
+      },
+      "file_count": 11,
+      "bytes": 222710918,
+      "omitted_files": 417,
+      "omitted_bytes": 302832233
+    },
+    "session_20260909_151314": {
+      "run_id": "rig_20260909_151313_c77e65e5",
+      "raw_path": "raw_logs/pi_sessions/session_20260909_151314",
+      "archive_scope": "non_vision_subset",
+      "files": {
+        "audio.wav": {
+          "bytes": 164928044,
+          "sha256": "923798f9d2f46879e7ff814aa47f08bc5ff2ceb9a18b64b8850fea4924c1a310"
+        },
+        "audio_arecord.log": {
+          "bytes": 174,
+          "sha256": "78c9e5e1d05e646bdb7b1798692cd7092a5f71e0936a76b0ecd82c103800666c"
+        },
+        "audio_meta.json": {
+          "bytes": 839,
+          "sha256": "e982c33fcbd79420a5931c7f5ff2f8c7df095f6726bc0b36433a58c7d017f6bd"
+        },
+        "audio_usb.wav": {
+          "bytes": 61866044,
+          "sha256": "38920991a6fc14ee7d407f20648e8dfba9f0cea0dd7a2ab86356a2ea73cf2b08"
+        },
+        "audio_usb_arecord.log": {
+          "bytes": 186,
+          "sha256": "93219842b3737ba67c5d59baa3aca7ea00245fa05a32a09b6a72db5114515e23"
+        },
+        "audio_usb_meta.json": {
+          "bytes": 1833,
+          "sha256": "f4e45dc7ee82a245e0c3bb5be4df9b8a71d01c23c441f7a977ffeaf174810ecf"
+        },
+        "bme680.csv": {
+          "bytes": 33591,
+          "sha256": "411822f31fa77392356c5e8dc04001ce42925c5d937099f03f0a66eb78cc3207"
+        },
+        "meta.json": {
+          "bytes": 492,
+          "sha256": "e3355dbe9dbc36e01cc5c00929c89a789205e708818b99f3083612fb930086ea"
+        },
+        "pms5003.csv": {
+          "bytes": 12406,
+          "sha256": "7aab3c9f178ff03e21a93af1080469da3fa3de2a614a91edd7c51ad3e300a5b3"
+        },
+        "record.log": {
+          "bytes": 37631,
+          "sha256": "392fbd1527e439a56294d97ca46df1187d6fa043b04838c0f5cfac013bbb1008"
+        },
+        "scd4x.csv": {
+          "bytes": 5209,
+          "sha256": "f1212bddacabadc33e6d262ebef9945c8685772fd8c551e87abe8e7ad3723bdb"
+        }
+      },
+      "file_count": 11,
+      "bytes": 226886449,
+      "omitted_files": 427,
+      "omitted_bytes": 302441347
+    }
+  }
+}

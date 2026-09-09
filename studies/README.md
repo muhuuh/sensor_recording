@@ -1,0 +1,15 @@
+# Research studies
+
+Find a research question here before creating analysis files. A study is an enduring question with named inputs, one implementation and reviewable results. A new recording, chat, plot, parameter trial or sensor slice is usually another input/run of an existing study.
+
+| Study | Question / current result | Owner and next work |
+| --- | --- | --- |
+| [Robot background and cooking comparison](robot-baseline/README.md) | Background versus cooking, cooking audio and observed burning intervals. [September 8 background reference](robot-baseline/results/2026-09-08-no-cooking/README.md) is provisional | [Robot feasibility backlog](../plans/robot_feasibility_backlog.md); five cooking subsets imported; analysis awaits plan review. [Baseline/archive phase](../plans/session_baselines_backlog.md) completed |
+
+Create a new study only for a distinct sustained question or method that needs its own result and execution history. Register its ID, purpose, current result and existing/new backlog here first. Each study has a README (question, interpretation, entry point), `study.json` (session IDs, conditions, parameters and selected result), analysis code, and `results/<result-id>/` for explicitly retained compact results. Add a notebook only when an actual interactive investigation needs it; never generate one automatically or duplicate the runner. Shared code moves to `scripts/analysis/` only when two actual studies need it; do not create that directory speculatively.
+
+Keep research citations, hypotheses and method choices in the owning study's README; a result report owns the conclusions of that result. Implement analysis and algorithms in that study's Python code, splitting into indexed modules only when needed for maintainability. Each method has one implementation used by its runner or notebook. Use the shared [session metadata and event labels](../README.md#session-metadata-and-event-labels) for observed conditions/events, and record exact selected intervals and annotation versions/hashes in each run. Different sensors or candidate algorithms do not by themselves need separate studies or folders.
+
+Execution writes a unique run under `output/studies/<study-id>/<run-id>/`, including input hashes, actual config, code hashes, environment versions and outputs. Reruns never overwrite a retained result. Promote a compact result only when reviewed and useful: retain a report, necessary measurements/figures and provenance, then update this index and `study.json`. One session may support multiple studies; reference its catalog ID without copying raw data.
+
+For future training, record the exact dataset/session selection, split membership (avoid leakage across correlated sessions), preprocessing/code versions, parameters, seed, metrics and artifact location in the run. Keep large features/checkpoints local in output or a separately approved backed-up store. Do not add model folders, experiment servers or dataset infrastructure until there is real work requiring them.

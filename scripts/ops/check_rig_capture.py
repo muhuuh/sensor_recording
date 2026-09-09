@@ -140,8 +140,10 @@ def main():
     ap.add_argument('--session-dir', type=Path, required=True)
     ap.add_argument('--out-dir', type=Path, required=True)
     ap.add_argument('--preparation', action='store_true', help='30-second readiness checks on the Pi; JSON only, no media previews')
+    ap.add_argument('--no-previews', action='store_true', help='Check saved data without generating audio previews or thermal charts; supports any recording duration')
     ap.add_argument('--require-usb-audio', action='store_true', help='Require the additional RODE stream even if session metadata is missing its flag')
     args = ap.parse_args()
+    previews = not args.preparation and not args.no_previews
     raw, out = args.session_dir.resolve(), args.out_dir.resolve()
     if out == raw or raw in out.parents:
         raise SystemExit('Choose an output directory outside the raw recording.')
@@ -223,7 +225,7 @@ def main():
         results['audio'] = dict(status='pass', seconds=round(duration, 3), channels=channels, rate_hz=rate,
                                 active_channel=active, ac_rms=rms.tolist(), clipped_fraction=clip.tolist(),
                                 dc_mean=x.mean(axis=0).tolist())
-        if not args.preparation:
+        if previews:
             # Listening copy only: select active channel, remove DC and normalize peak.
             mono = ac[:, active]; gain = .8 / max(float(np.max(np.abs(mono))), 1e-12)
             pcm = np.clip(mono * gain * 32767, -32768, 32767).astype('<i2')
@@ -235,11 +237,11 @@ def main():
     usb_required = args.preparation or args.require_usb_audio or meta.get('sensors', {}).get('usb_audio', False)
     if usb_required or (raw / 'audio_usb.wav').exists():
         try:
-            results['audio_usb'] = validate_usb_audio(raw, expected, None if args.preparation else out)
+            results['audio_usb'] = validate_usb_audio(raw, expected, out if previews else None)
             if results['audio_usb']['status'] != 'pass':
                 quality_warnings.append('RODE USB audio contains clipped samples; review gain and source conditions.')
             notes.append('Both microphones use independent clocks. Audio metadata records host launch times, not measured hardware sample synchronization or drift.')
-            if not args.preparation:
+            if previews:
                 notes.append('rode_listen_16bit.wav retains original amplitude without normalization; raw 24-bit RODE audio remains unchanged.')
         except Exception as e:
             results['audio_usb'] = dict(status='fail', error=str(e)); failures.append('audio_usb')
@@ -251,7 +253,7 @@ def main():
                   scope='File integrity and basic live signal checks, not calibration or robot readiness',
                   expected_seconds=expected, streams=results, notes=notes, quality_warnings=quality_warnings, failed_streams=failures)
     (out / 'capture_validation.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
-    if frames is not None and not args.preparation:
+    if frames is not None and previews:
         import matplotlib
         matplotlib.use('Agg')
         import matplotlib.pyplot as plt

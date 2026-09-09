@@ -1,0 +1,203 @@
+{
+  "run_id": "rig_20260908_151411_dc90d0b7",
+  "session": "/home/valle/Documents/cooking_arm/logs/session_20260908_151412",
+  "validator_exit": 0,
+  "report": {
+    "session": "session_20260908_151412",
+    "raw_directory": "/home/valle/Documents/cooking_arm/logs/session_20260908_151412",
+    "status": "pass",
+    "scope": "File integrity and basic live signal checks, not calibration or robot readiness",
+    "expected_seconds": 30.0,
+    "streams": {
+      "bme680.csv": {
+        "samples": 27,
+        "span_s": 26.86,
+        "max_gap_s": 1.294,
+        "achieved_hz": 0.968,
+        "ranges": {
+          "temp_c": [
+            29.8559765625,
+            30.3602734375
+          ],
+          "rh_pct": [
+            38.27809369561249,
+            39.548429117049096
+          ],
+          "pressure_hpa": [
+            955.2990016496349,
+            955.323749656777
+          ],
+          "gas_res_ohm": [
+            23446.0,
+            478093.0
+          ]
+        },
+        "status": "pass"
+      },
+      "scd4x.csv": {
+        "samples": 5,
+        "span_s": 19.996,
+        "max_gap_s": 5.503,
+        "achieved_hz": 0.2,
+        "ranges": {
+          "co2_ppm": [
+            538.0,
+            551.0
+          ],
+          "temp_c": [
+            29.15236133363851,
+            29.411383230334934
+          ],
+          "rh_pct": [
+            55.841916533150226,
+            59.102769512474254
+          ]
+        },
+        "status": "pass"
+      },
+      "pms5003.csv": {
+        "samples": 18,
+        "span_s": 25.745,
+        "max_gap_s": 2.299,
+        "achieved_hz": 0.66,
+        "ranges": {
+          "pm1_0_ugm3": [
+            0.0,
+            0.0
+          ],
+          "pm2_5_ugm3": [
+            1.0,
+            2.0
+          ],
+          "pm10_ugm3": [
+            2.0,
+            3.0
+          ],
+          "pm1_0_cf1": [
+            0.0,
+            0.0
+          ],
+          "pm2_5_cf1": [
+            1.0,
+            2.0
+          ],
+          "pm10_cf1": [
+            2.0,
+            3.0
+          ]
+        },
+        "status": "pass"
+      },
+      "thermal": {
+        "samples": 27,
+        "span_s": 26.86,
+        "max_gap_s": 1.294,
+        "achieved_hz": 0.968,
+        "status": "pass",
+        "shape": [
+          27,
+          24,
+          32
+        ],
+        "range_c": [
+          30.238826751708984,
+          34.10325622558594
+        ],
+        "checkerboard_suspect_frame_indices": [],
+        "max_checkerboard_median_gap_c": 0.8127632141113281
+      },
+      "camera": {
+        "samples": 27,
+        "span_s": 27.257,
+        "max_gap_s": 1.253,
+        "achieved_hz": 0.954,
+        "status": "pass",
+        "decoded_images": 27,
+        "image_sizes": [
+          [
+            4608,
+            2592
+          ]
+        ]
+      },
+      "audio": {
+        "status": "pass",
+        "seconds": 28.125,
+        "channels": 2,
+        "rate_hz": 48000,
+        "active_channel": 0,
+        "ac_rms": [
+          0.013400500264025117,
+          0.0
+        ],
+        "clipped_fraction": [
+          0.0,
+          0.0
+        ],
+        "dc_mean": [
+          -0.05709181312278465,
+          0.0
+        ]
+      },
+      "audio_usb": {
+        "status": "pass",
+        "seconds": 28.125,
+        "frames": 1350000,
+        "channels": 1,
+        "rate_hz": 48000,
+        "sample_width_bytes": 3,
+        "peak_dbfs": -52.59153087819048,
+        "ac_rms": 0.00038910412021747506,
+        "dc_mean": 2.128576322838112e-05,
+        "clipped_samples": 0,
+        "longest_zero_run_samples": 1,
+        "device": "hw:CARD=II,DEV=0",
+        "identity": {
+          "device": "hw:CARD=II,DEV=0",
+          "card_id": "II",
+          "model": "RODE VideoMic GO II",
+          "usb_id": "19f7:001c",
+          "capture_status": "closed"
+        },
+        "mixer_before": {
+          "exit_code": 0,
+          "output": "numid=4,iface=MIXER,name='PCM Playback Switch'\n  ; type=BOOLEAN,access=rw------,values=1\n  : values=on\nnumid=5,iface=MIXER,name='PCM Playback Volume'\n  ; type=INTEGER,access=rw---R--,values=1,min=0,max=60,step=0\n  : values=37\n  | dBminmax-min=-60.00dB,max=0.00dB\nnumid=6,iface=MIXER,name='Mic Playback Switch'\n  ; type=BOOLEAN,access=rw------,values=1\n  : values=off\nnumid=3,iface=MIXER,name='Mic Capture Volume'\n  ; type=INTEGER,access=rw---R--,values=1,min=0,max=24,step=0\n  : values=12\n  | dBminmax-min=0.00dB,max=24.00dB\nnumid=1,iface=PCM,name='Capture Channel Map'\n  ; type=INTEGER,access=r--v-R--,values=1,min=0,max=36,step=0\n  : values=0\n  | container\n    | chmap-fixed=MONO\nnumid=2,iface=PCM,name='Playback Channel Map'\n  ; type=INTEGER,access=r--v-R--,values=2,min=0,max=36,step=0\n  : values=0,0\n  | container\n    | chmap-fixed=FL,FR\n"
+        },
+        "audio_start_t_ns": 1788873254900356769,
+        "synchronization": "Independent device clock; no sample alignment or drift correction applied",
+        "launch_offset_from_i2s_s": 0.000871093
+      }
+    },
+    "notes": [
+      "Thermal capture is about 0.97 Hz although the configured target is 4 Hz; this validates data capture, not 4 Hz performance.",
+      "Both microphones use independent clocks. Audio metadata records host launch times, not measured hardware sample synchronization or drift.",
+      "Seven-stream preparation: zero particles and the I2S unused silent channel are valid; RODE is mono. Calibration, robot acoustics and framing are not established."
+    ],
+    "quality_warnings": [],
+    "failed_streams": []
+  },
+  "context": {
+    "purpose": "User requested pre-robot retest after changing many sensor connections; rig not mounted in robot yet",
+    "preflight": "Verified saved CookingRig hotspot membership and idle state; power throttled=0x0. Pi UTC about4.5h behind, corrected under idle lock from checked laptop UTC. NTP not synchronized. Gain returned24 after startup despite earlier ALSA save; explicitly reapplied/read back12 before capture.",
+    "handoff": {
+      "pi_hotspot_left_on": true,
+      "terminal": {
+        "pid": 29116,
+        "cwd": "C:\\Users\\valen\\Documents\\Code\\sensor_recording",
+        "ready": true,
+        "manual_command": "python scripts/ops/rig_control.py start --seconds 0 --snapshot-interval 10; if ($LASTEXITCODE -eq 0) { python scripts/ops/rig_control.py watch }",
+        "test_command": "python scripts/ops/rig_control.py start --seconds 30 --snapshot-interval 10; if ($LASTEXITCODE -eq 0) { python scripts/ops/rig_control.py watch }"
+      },
+      "preparation_report": "output\\rig_preparation\\prepare_20260908_151407_f3e063\\preparation.json",
+      "raw_files_downloaded": false,
+      "experiment_started": false
+    },
+    "limits": [
+      "Basic capture health only; no framing/listening/calibration or robot acoustic acceptance",
+      "BME humidity38.3-39.5% versus SCD55.8-59.1%; values are in allowed ranges but disagree; stabilization, placement and calibration remain unverified",
+      "RODE peak -52.59dBFS in this ambient run; low level does not prove sound pickup quality or warrant gain increase without a representative source",
+      "Thermal0.97Hz versus configured4Hz",
+      "Boot gain persistence remains unresolved; explicitly inspect/reapply at each start or reboot"
+    ]
+  }
+}

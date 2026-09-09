@@ -92,7 +92,7 @@ def main(argv=None):
                     print(json.dumps(event['report'],indent=2,ensure_ascii=False))
                 elif event['event'] == 'report':
                     report = event['report']
-                    folder = ROOT/'output/usb_microphone'/valid_run_id(report['run_id'])
+                    folder = ROOT/'output/operations/diagnostics'/valid_run_id(report['run_id'])
                     folder.mkdir(parents=True,exist_ok=False)
                     (folder/'report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding='utf-8')
                     print(json.dumps({key:report.get(key) for key in ('run_id','source_context','wav','signal','checks','gain_change_before_capture','remote_directory')},indent=2,ensure_ascii=False))

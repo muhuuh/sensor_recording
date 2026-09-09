@@ -77,7 +77,7 @@ class UsbMicrophoneTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.object(probe, 'ROOT', Path(folder)), patch.object(probe.subprocess, 'Popen', return_value=Process()), patch('sys.stdout', new_callable=io.StringIO):
             code = probe.main(['record','--label','robot_idle','--notes','fan baseline'])
             self.assertEqual(code, 2)
-            self.assertTrue((Path(folder)/'output/usb_microphone'/RUN/'report.json').exists())
+            self.assertTrue((Path(folder)/'output/operations/diagnostics'/RUN/'report.json').exists())
 
 
 if __name__ == '__main__':

@@ -45,8 +45,9 @@ def on_laptop_hotspot(state, access_point):
     return False
 
 
-def wait_network(seconds=60, require_hotspot=False):
-    deadline=time.monotonic()+seconds
+def wait_network(seconds=300, require_hotspot=False):
+    started=time.monotonic()
+    deadline=started+seconds
     error='Pi is unreachable'
     while True:
         try:
@@ -57,13 +58,14 @@ def wait_network(seconds=60, require_hotspot=False):
                 return state
             error='Pi has not joined the laptop CookingRig hotspot yet'
         except (RuntimeError,subprocess.TimeoutExpired) as e:
-            if str(e).startswith('EXISTING_CAPTURE:'):
+            if str(e).startswith('EXISTING_CAPTURE:') or any(message in str(e).lower() for message in ('permission denied','host key verification failed','remote host identification has changed')):
                 raise
             error=str(e)
         if time.monotonic()>=deadline:
-            raise RuntimeError(error+'; inspect power/network/Tailscale before retrying.')
-        print('Waiting for Pi connection...',flush=True)
-        time.sleep(2)
+            raise RuntimeError('Pi connection wait expired after '+str(seconds)+' seconds: '+error+'; inspect hotspot clients/Tailscale and ask for a physical check only if still needed.')
+        elapsed=int(time.monotonic()-started)
+        print(f'Waiting for Pi boot/Wi-Fi/SSH ({elapsed}/{seconds}s); retrying automatically...',flush=True)
+        time.sleep(min(2,max(0,deadline-time.monotonic())))
 
 
 def ensure_network():
@@ -72,10 +74,12 @@ def ensure_network():
     if p.returncode or json.loads(p.stdout).get('BackendState')!='Running':
         raise RuntimeError('Laptop Tailscale needs attention/login; finish the existing account login first.')
     state=wait_network()
+    # Clients may have joined while SSH was becoming ready; discard the initial snapshot.
+    ap=hotspot()
     if not on_laptop_hotspot(state,ap):
         print('Connecting Pi to its already saved CookingRig profile...',flush=True)
         switch=pi_prepare('join-hotspot')
-        state=wait_network(require_hotspot=True)
+        state=wait_network(seconds=60,require_hotspot=True)
         state=pi_prepare('confirm-hotspot',rollback_unit=switch.get('rollback_unit'))
     ap=hotspot()
     if not on_laptop_hotspot(state,ap):
@@ -162,7 +166,7 @@ def prepare(output, launch_terminal=True):
 @contextmanager
 def preparation_lock():
     import msvcrt
-    base=ROOT/'output/rig_preparation';base.mkdir(parents=True,exist_ok=True)
+    base=ROOT/'output/operations/preparation';base.mkdir(parents=True,exist_ok=True)
     with (base/'prepare.lock').open('a+b') as f:
         if f.tell()==0:
             f.write(b'0');f.flush()
@@ -183,7 +187,7 @@ def main():
     args=ap.parse_args()
     if os.name!='nt':
         ap.error('Run this helper on the Windows laptop')
-    output=ROOT/'output/rig_preparation'/('prepare_'+datetime.now().strftime('%Y%m%d_%H%M%S')+'_'+uuid.uuid4().hex[:6])
+    output=ROOT/'output/operations/preparation'/('prepare_'+datetime.now().strftime('%Y%m%d_%H%M%S')+'_'+uuid.uuid4().hex[:6])
     with preparation_lock():
         prepare(output,launch_terminal=not args.no_terminal)
 

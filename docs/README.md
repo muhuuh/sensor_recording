@@ -1,21 +1,20 @@
 # Documentation index
 
-Keep operating instructions and current commands in **one maintained guide**. Add new validated scenarios there; put historical attempts and results in task notes/evidence rather than growing a second command manual.
+Use the question below to find the authoritative location. This index groups topics; individual recording/diagnostic events belong in the linked catalogs, studies or evidence index.
 
-| Need | File |
+| What do you need? | Start here |
 | --- | --- |
-| Repository folders, each script, data locations and Git boundaries | [Repository map](../README.md#repository-map) |
-| Daily setup, all-sensor recording, stop/save and transfer | [Operator guide](descriptions/sensor_rig_restart_guide.md) |
-| Commands for different scenarios | [Command reference in the operator guide](descriptions/sensor_rig_restart_guide.md#command-reference-by-scenario) |
-| "We are at the robot and ready to set up the mic" | [Robot microphone setup procedure](descriptions/sensor_rig_restart_guide.md#first-cooking-robot-recordings-with-the-rode-microphone) |
-| What remains, in priority order | [Project plans](../plans/README.md) |
-| Latest microphone findings and exact handoff | [Microphone scratchpad](scratchpads/usb_microphone_scratchpad.md) |
-| Latest overall rig findings and next field checks | [Rig readiness scratchpad](scratchpads/rig_readiness_scratchpad.md) |
+| Where a file belongs; when to create a folder; retention and Git boundaries | [Repository placement contract](../README.md#local-output-and-retained-evidence) |
+| Daily setup, start/watch/stop/save, transfer and shutdown | [The operator guide](descriptions/sensor_rig_restart_guide.md) and its [scenario command reference](descriptions/sensor_rig_restart_guide.md#command-reference-by-scenario) |
+| Rig mounted, Pi on, ready for a test | [Mounted robot handoff](descriptions/sensor_rig_restart_guide.md#mounted-robot-handoff-codex-diagnostic-human-test-human-recording) |
+| A recorded session, its conditions and archive path | [Session catalog](sessions.csv); CSV paths are repository-relative |
+| Cooking/burning timing, observed events and their source | [Shared event table](session_events.csv) and [label rules](../README.md#session-metadata-and-event-labels) |
+| Baselines, sensor deep dives, research and future training results | [Study index](../studies/README.md); [robot baseline](../studies/robot-baseline/README.md) |
+| Current robot-audio and burning feasibility plan | [Proposed backlog](../plans/robot_feasibility_backlog.md), [context and handoff](scratchpads/robot_feasibility_scratchpad.md) |
+| Evidence for an operational choice, hardware check or past incident | [Evidence by topic](evidence/README.md), including current verdicts and historical-path lookup |
+| Priorities and current working state | [Plan index](../plans/README.md), with each topic's backlog and scratchpad |
+| Durable facts to retain across tasks | [Project memory](../MEMORY.md) |
+| The repository/guide repair and validation | [Rig structure repair record](scratchpads/rig_readiness_scratchpad.md#repository-structure-review---2026-09-08) |
 | Supplied research context, preserved as received | [Adaptive Sensoric Cooking source of truth](<descriptions/Adaptive_Sensoric_Cooking_Source_of_Truth_v1.1 (2).docx>) |
-| Why this project exists and what was brought from cooking | [Migration record](evidence/2026-09-06-migration/README.md) |
-| Home recordings/settings and listening evidence | [Home microphone evidence](evidence/2026-09-06-usb-microphone/README.md) |
-| Standard recording now includes both microphones | [Seven-stream integration verification](evidence/2026-09-06-dual-audio/README.md) |
 
-`descriptions/` contains the operator guide and supplied research context; `scratchpads/` contains task working notes; `evidence/` contains compact dated verification. Generated logs/previews remain in `output/`; raw sessions normally remain on the Pi. Historical six-stream evidence is retained and labelled historical.
-
-The supplied DOCX is research context, not a second operating guide or an automatic implementation requirement. Its original filename and contents are preserved. Templates are linked from the plans index and AGENTS; they are blank starting points, not active handoffs.
+The supplied DOCX is research context, not another operating guide or an automatic implementation requirement. Package READMEs explain their local evidence/results; AGENTS.md and the repository map define placement rules, and the operator guide alone defines daily commands. Templates in plans/scratchpads are starting points, not running handoffs.

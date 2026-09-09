@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "study_id": "robot-baseline",
+  "question": "How do gas, particles and each microphone differ between robot background and cooking?",
+  "baseline_id": "robot_running_no_cooking_2026-09-08",
+  "sessions": [
+    "session_20260908_153709",
+    "session_20260908_154145"
+  ],
+  "input_manifest": "results/2026-09-08-no-cooking/input_manifest.json",
+  "conditions": {
+    "robot_running": true,
+    "cooking": false,
+    "mounted_in_robot": true,
+    "robot_settings_and_sensor_positions_unchanged": true,
+    "provenance": "User confirmation in September 8 import/analysis task",
+    "cooled_interior": true,
+    "thermal_history": "Robot was open for a long time before run 1, then closed for some time before run 2; exact times and door state during run 1 unspecified.",
+    "camera_scope": "User says cameras were not set up and were hanging loose; exclude imaging from this baseline assessment. Retain files and diagnostic integrity statistics only.",
+    "fan_speeds_actuator_cycle": "not specified",
+    "power": "Power bank; saved onsite evidence records undervoltage"
+  },
+  "methods": {
+    "statistics": "Per-observation descriptive statistics; p05/p95 are empirical spread, not confidence limits.",
+    "tail_window": "Last 30 seconds of each sensor stream, separately; not proof of equilibrium.",
+    "audio": "Raw full-scale units; active channel only; no normalization; 1-second Hann periodograms at 1 Hz bins, DC removed.",
+    "audio_baseline_candidate": "after5 variants exclude first 5 seconds because of an observed I2S startup transient; not automatically speech-free or stationary.",
+    "timing": "Host timestamp/launch bounds, not sample-synchronized hardware times.",
+    "thermal_statistics": "Diagnostic only; camera setup intentionally absent. Do not use as a cooking-scene baseline.",
+    "broad_ranges": "Engineering plausibility gates copied from maintained validator; not calibration or health/air-quality limits."
+  },
+  "current_result": "results/2026-09-08-no-cooking/README.md",
+  "imaging_in_scope": false,
+  "selected_local_run": "baseline-20260908",
+  "pending_cooking_comparison": {
+    "recorded_date": "2026-09-09",
+    "status": "All five non-vision USB subsets imported and hash-verified on laptop; original USB copies preserved. Sessions1,2,5 prior Pi file checks passed; sessions3,4 retain both-microphone capture-loss flags. Cooking analysis not started; baseline selection unchanged.",
+    "sessions": [
+      {
+        "session_id": "session_20260909_142638",
+        "run_id": "rig_20260909_142638_d4711735",
+        "remote_path": "/home/valle/Documents/cooking_arm/logs/session_20260909_142638",
+        "audio_duration_s": 509.625,
+        "cooking_at_recording_start": "Recording began shortly before cooking started; explicitly confirmed by user in September9 correction",
+        "rode_gain_db": 12,
+        "validation_report": "../../output/operations/control/rig_20260909_142638_d4711735/validation_on_pi.json",
+        "pot_distance": "Same nearby pot used in all September9 sessions except session2; explicitly confirmed by user",
+        "transfer_receipt": "../../output/operations/control/rig_20260909_142638_d4711735/transfer_verification.json"
+      },
+      {
+        "session_id": "session_20260909_143744",
+        "run_id": "rig_20260909_143744_9849a3ab",
+        "remote_path": "/home/valle/Documents/cooking_arm/logs/session_20260909_143744",
+        "audio_duration_s": 214.375,
+        "cooking_at_recording_start": "Recording began in the middle of cooking; onset was missed",
+        "rode_gain_db": 12,
+        "validation_report": "../../output/operations/control/rig_20260909_143744_9849a3ab/validation_on_pi.json",
+        "thermal_review": "One pixel at zero-based frame194,row21,column0 reports808.648C,192.559s after first thermal sample; frame median15.317C and adjacent frame maxima about19.3/19.4C. Preserve raw; flag as suspect before using maxima. Generic file validator passed but this manual signal review needs attention.",
+        "pot_distance": "Pot farther from the rig than in the other September9 sessions; only session2 used this farther position",
+        "transfer_receipt": "../../output/operations/control/rig_20260909_143744_9849a3ab/transfer_verification.json"
+      },
+      {
+        "session_id": "session_20260909_144641",
+        "run_id": "rig_20260909_144641_90d74924",
+        "remote_path": "/home/valle/Documents/cooking_arm/logs/session_20260909_144641",
+        "audio_duration_s": 491.5,
+        "rode_gain_db": 12,
+        "cooking_at_recording_start": "Recording began shortly before cooking started; explicitly confirmed by user in September9 correction",
+        "pot_distance": "Same nearby pot used in all September9 sessions except session2; explicitly confirmed by user",
+        "validation_report": "../../output/operations/control/rig_20260909_144641_90d74924/validation_on_pi.json",
+        "saved_data_status": "Preserved/synced, recorder and generic validator exit1; needs review, not clean seven-stream capture",
+        "audio_review": "Both microphones have one logged overrun: I2S at least925.483ms and RODE at least855.352ms. Both WAVs readable and about491.5s; no clipping; RODE peak-17.238dBFS. Exact loss location/total duration unknown. I2S generic pass does not override its error log. Preserve raw; timing continuity cannot be assumed.",
+        "thermal_review": "Frame110 at108.817s has all768 pixels above100C, median432.217C/max440.725C; adjacent-frame maxima19.578/19.152C. Suspect frame; preserve raw and flag before interpretation.",
+        "transfer_receipt": "../../output/operations/control/rig_20260909_144641_90d74924/transfer_verification.json"
+      },
+      {
+        "session_id": "session_20260909_145805",
+        "run_id": "rig_20260909_145805_a6301242",
+        "remote_path": "/home/valle/Documents/cooking_arm/logs/session_20260909_145805",
+        "audio_duration_s": 421.625,
+        "rode_gain_db": 12,
+        "cooking_at_recording_start": "Recording began shortly before cooking started; explicitly confirmed by user in September9 correction",
+        "pot_distance": "Same nearby pot used in all September9 sessions except session2; explicitly confirmed by user",
+        "validation_report": "../../output/operations/control/rig_20260909_145805_a6301242/validation_on_pi.json",
+        "saved_data_status": "Preserved/synced; recorder and validator exit1 due audio overruns; not clean seven-stream capture",
+        "audio_review": "Both WAVs readable, no clipping. One logged overrun each: I2S at least643.118ms, RODE at least648.313ms. RODE peak-10.393dBFS. Exact loss position/total duration unknown; do not assume uninterrupted timing or override I2S error log with generic pass.",
+        "thermal_review": "Saved424-frame archive passed structural checks; range11.854..20.242C, no values above100C in the supplemental screen. Not calibration/framing acceptance.",
+        "transfer_receipt": "../../output/operations/control/rig_20260909_145805_a6301242/transfer_verification.json"
+      },
+      {
+        "session_id": "session_20260909_151314",
+        "run_id": "rig_20260909_151313_c77e65e5",
+        "remote_path": "/home/valle/Documents/cooking_arm/logs/session_20260909_151314",
+        "audio_duration_s": 429.625,
+        "i2s_audio_duration_s": 429.5,
+        "rode_gain_db": 12,
+        "cooking_at_recording_start": "Recording began shortly before cooking started; explicitly confirmed by user in September9 correction",
+        "pot_distance": "Same nearby pot used in all September9 sessions except session2; explicitly confirmed by user",
+        "validation_report": "../../output/operations/control/rig_20260909_151313_c77e65e5/validation_on_pi.json",
+        "saved_data_status": "Stopped and synced; recorder/validator exit0, all seven file/basic-signal checks passed",
+        "audio_review": "Both microphones have no logged overruns and no clipping; RODE peak-19.863dBFS. Device clocks independent.",
+        "thermal_review": "426frames range10.765..42.889C; no>100C values in supplemental screen. Maximum at frame135,137.945s; neighboring-frame maxima18.651/18.470C. Physical interpretation/framing not established.",
+        "transfer_receipt": "../../output/operations/control/rig_20260909_151313_c77e65e5/transfer_verification.json"
+      }
+    ],
+    "human_reported_context": {
+      "provenance": "Explicit user correction in September9 side conversation: only session2 had the farther pot and late recording start; all other recordings today began shortly before cooking and used the same nearby pot",
+      "scope": "Applies to all five September9 cooking sessions; supersedes earlier both-farther and later-session-unknown notes",
+      "sessions_started_before_cooking": [
+        "session_20260909_142638",
+        "session_20260909_144641",
+        "session_20260909_145805",
+        "session_20260909_151314"
+      ],
+      "session_started_mid_cooking": "session_20260909_143744",
+      "farther_pot_session": "session_20260909_143744",
+      "other_sessions_pot": "Same pot nearby to the rig",
+      "recording_delay_s": null,
+      "pot_to_rig_distance_m": null,
+      "distance_comparison_reference": "Other September9 cooking sessions used the same nearby pot; session2 was farther from the rig",
+      "recipe_and_stage_times": "not specified",
+      "camera_scope": "User confirmed cameras were not placed for these five cooking recordings and requested omitting vision files from the USB copy. RGB camera_frames and thermal mlx90640.npz excluded from transfer; complete originals remain on Pi.",
+      "burning_context_source": "../../docs/session_events.csv; September9 user confirmation: non-burning1/2/5, burning4 with estimated60-120s onset; session3 unknown"
+    },
+    "comparison_constraints": [
+      "Sessions1,3,4,5 began shortly before cooking; locate each actual onset before selecting its pre-cooking lead-in. Session2 began mid-cooking and has no captured onset: its opening is not a no-cooking baseline.",
+      "Only session2 used the farther pot. Sessions1,3,4,5 used the same nearby pot; keep session2 geometry distinct when comparing sound or gas/particle response.",
+      "Exact delay, lead-in duration and distances remain unknown; do not invent numeric offsets or equate recording start with cooking onset.",
+      "Power-bank undervoltage risk and per-session capture faults remain separate from the corrected timing/geometry. Same12dB gain does not establish stable power.",
+      "September8 references had different cooling histories and cameras not set up; preserve their existing limitations."
+    ],
+    "imaging_in_scope": false,
+    "usb_transfer": {
+      "destination": "cooking_sessions",
+      "usb_uuid": "9CAD-533F",
+      "status": "verified and safely ejected",
+      "scope": "non-vision subset",
+      "files": 55,
+      "bytes": 1091640048,
+      "omitted_bytes": 1484613560,
+      "manifest": "cooking_sessions/transfer_manifest.json",
+      "manifest_sha256": "9a1cb2b37821d2e2766d2895d90add99c09ffa122bf483a59a9779dbf6d23948",
+      "complete_originals": "preserved on Pi",
+      "context": "Manifest includes latest corrected cooking onset/pot geometry and camera exclusion; per-session receipts retain capture errors."
+    },
+    "laptop_import": {
+      "status": "verified",
+      "input_manifest": "cooking_input_manifest.json",
+      "receipt": "../../output/operations/control/usb_import_9a1cb2b37821/transfer_verification.json",
+      "files": 55,
+      "bytes": 1091640048,
+      "scope": "non_vision_subset",
+      "analysis_performed": false
+    },
+    "event_annotations": "../../docs/session_events.csv",
+    "feasibility_plan": "../../plans/robot_feasibility_backlog.md"
+  }
+}

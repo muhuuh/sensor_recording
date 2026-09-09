@@ -166,6 +166,33 @@ def install(request):
     return {'status': 'installed', 'backup': str(backup), 'sha256': new_hash}
 
 
+def rode_gain(gain_db=None):
+    """Inspect/apply only the identified RODE input gain while captures are idle."""
+    if gain_db is not None and (type(gain_db) is not int or not 0 <= gain_db <= 24):
+        raise ValueError('RODE gain must be an integer from 0 to 24 dB; pad is a separate device control.')
+    require_idle()
+    device = audio_devices()['audio_usb']
+    if device['capture_status'] != 'closed':
+        raise RuntimeError('RODE capture is busy; no gain change applied.')
+    args = ['amixer', '-c', device['card_id']]
+    def read_gain():
+        p = subprocess.run(args + ['cget', 'name=Mic Capture Volume'], capture_output=True, text=True, timeout=10)
+        match = re.search(r': values=(\d+)\s', p.stdout)
+        if p.returncode or not match or 'min=0,max=24' not in p.stdout or 'dBminmax-min=0.00dB,max=24.00dB' not in p.stdout:
+            raise RuntimeError('Unexpected RODE gain control; inspect before changing settings.')
+        return int(match.group(1))
+    before = read_gain()
+    if gain_db is not None:
+        p = subprocess.run(args + ['cset', 'name=Mic Capture Volume', str(gain_db)], capture_output=True, text=True, timeout=10)
+        if p.returncode:
+            raise RuntimeError('RODE gain adjustment failed: ' + p.stderr.strip())
+    after = read_gain()
+    if gain_db is not None and after != gain_db:
+        raise RuntimeError('RODE gain readback differs from request; do not start recording.')
+    return dict(device=device, before_db=before, requested_db=gain_db, actual_db=after,
+                pad_hpf_boost='Separate internal controls; not read or changed by ALSA gain command')
+
+
 def start(request):
     seconds, interval = request['seconds'], request['snapshot_interval_s']
     if not isinstance(seconds, int) or seconds < 0 or not math.isfinite(interval) or interval < 0:
@@ -179,6 +206,7 @@ def start(request):
     devices = audio_devices()
     if any(device['capture_status'] != 'closed' for device in devices.values()):
         raise RuntimeError('A required microphone is busy; preserve the existing recording.')
+    gain = rode_gain(request['rode_gain_db']) if request.get('rode_gain_db') is not None else None
     run_id = 'rig_' + time.strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:8]
     path = CONTROL / 'runs' / run_id; path.mkdir(parents=True)
     command = [str(PYTHON), '-u', str(RECORDER), '--seconds', str(seconds), '--out_root', str(LOGS),
@@ -188,6 +216,7 @@ def start(request):
                '--enable_camera', '--snapshot_interval_s', str(interval), '--log_level', 'INFO']
     state = {'run_id': run_id, 'kind': request.get('kind', 'recording'), 'seconds': seconds,
              'snapshot_interval_s': interval, 'command': command, 'audio_devices': devices,
+             'label': request.get('label'), 'notes': request.get('notes'), 'rode_gain_request': gain,
              'expected_streams': ['bme680.csv', 'scd4x.csv', 'pms5003.csv', 'thermal', 'camera', 'audio', 'audio_usb']}
     write_json(path / 'run.json', state)
     runner = r'''import json, subprocess, time, traceback
@@ -260,12 +289,14 @@ def main(request):
     action = request['action']
     if action == 'check':
         return check()
-    if action in ('install', 'start', 'stop'):
+    if action in ('install', 'start', 'stop', 'gain'):
         CONTROL.mkdir(parents=True, exist_ok=True)
         with (CONTROL / 'operation.lock').open('w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             if action == 'stop':
                 return stop(run_dir(request))
+            if action == 'gain':
+                return rode_gain(request.get('rode_gain_db'))
             return install(request) if action == 'install' else start(request)
     path = run_dir(request)
     if action == 'status':

@@ -1,0 +1,30 @@
+{
+  "verified_utc": "2026-09-08T16:02:44.395860+00:00",
+  "scope": "USB-to-laptop complete path/size/SHA-256 comparison; Pi-to-USB not independently verified",
+  "source_root": "D:/cooking_sessions",
+  "destination_root": "raw_logs/pi_sessions",
+  "source_preserved": true,
+  "full_local_manifest": "studies/robot-baseline/results/2026-09-08-no-cooking/input_manifest.json",
+  "full_manifest_sha256": "58b0f7609323f88430ee32862fc32c6f7a384a48f11630f158e1c19018b927c0",
+  "sessions": {
+    "session_20260908_153709": {
+      "file_count": 132,
+      "bytes": 195587799,
+      "usb_copy_verified": true,
+      "post_analysis_raw_hashes_unchanged": true,
+      "local_seven_stream_validator": "pass"
+    },
+    "session_20260908_154145": {
+      "file_count": 69,
+      "bytes": 91015281,
+      "usb_copy_verified": true,
+      "post_analysis_raw_hashes_unchanged": true,
+      "local_seven_stream_validator": "pass"
+    }
+  },
+  "git": {
+    "all_actual_raw_files_ignored": true,
+    "raw_or_output_tracked_files": 0,
+    "staged_committed_pushed_by_this_task": false
+  }
+}

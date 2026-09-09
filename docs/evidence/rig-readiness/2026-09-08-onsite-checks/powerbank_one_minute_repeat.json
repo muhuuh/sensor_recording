@@ -1,0 +1,67 @@
+{
+  "run_id": "rig_20260908_154145_3278a765",
+  "session": "/home/valle/Documents/cooking_arm/logs/session_20260908_154145",
+  "label": "mounted_powerbank_repeat_1min",
+  "notes": "Second robot-environment recording requested by user, same environment/settings as rig_20260908_153708_1fa933ed; power bank with known voltage dips; gain12 explicitly verified; robot on/off and ventilation not specified; last Central pad ON HPF OFF boost OFF, Pi DSP readback unavailable",
+  "previous_version": "rig_20260908_153708_1fa933ed",
+  "requested_seconds": 60,
+  "recorder_exit": 0,
+  "validator_exit": 0,
+  "status": "pass",
+  "streams": {
+    "bme680.csv": {
+      "status": "pass",
+      "samples": 57,
+      "max_gap_s": 1.353,
+      "achieved_hz": 0.986
+    },
+    "scd4x.csv": {
+      "status": "pass",
+      "samples": 11,
+      "max_gap_s": 5.502,
+      "achieved_hz": 0.2
+    },
+    "pms5003.csv": {
+      "status": "pass",
+      "samples": 43,
+      "max_gap_s": 2.372,
+      "achieved_hz": 0.74
+    },
+    "thermal": {
+      "status": "pass",
+      "samples": 57,
+      "max_gap_s": 1.353,
+      "achieved_hz": 0.986
+    },
+    "camera": {
+      "status": "pass",
+      "samples": 57,
+      "max_gap_s": 1.253,
+      "achieved_hz": 0.987
+    },
+    "audio": {
+      "status": "pass",
+      "seconds": 57.752,
+      "clipped_fraction": [
+        0.0,
+        0.0
+      ]
+    },
+    "audio_usb": {
+      "status": "pass",
+      "seconds": 57.875,
+      "peak_dbfs": -35.06011667036665,
+      "clipped_samples": 0
+    }
+  },
+  "power_flags_after": "throttled=0x50000",
+  "power_limitation": "Known power bank undervoltage recurred during this recording; source upgrade remains pending",
+  "environment": "User requested same robot environment as prior version; unit/ventilation state still unspecified",
+  "handoff": {
+    "raw_stays_pi": true,
+    "pi_hotspot_on": true,
+    "capture_pids": []
+  },
+  "validation": "Sent maintained checker with --no-previews; reports only, no plotting packages needed or installed. 42 local regression tests passed.",
+  "full_report": "output\\rig_control\\rig_20260908_154145_3278a765\\one_minute_validation.json"
+}

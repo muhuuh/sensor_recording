@@ -34,7 +34,7 @@ Initialization consumes part of the requested 30-second session, hence the short
 
 Preparation returned `ready_for_manual_start`, validator exit 0 and seven pass statuses. The PowerShell marker confirmed the project cwd and PID 19400 at creation. No indefinite experiment was started and no raw sessions were downloaded. Both microphones finished; the rig was idle at handover. The unchanged manual-start command now covers all seven streams.
 
-Evidence: [verification](verification.json), [complete stream validation](validation.json), [local checks](local_checks.json). Full preparation/network logs remain in ignored `output/rig_preparation/prepare_20260906_171300_b3a8d9/`; raw files remain on the Pi. [Documentation index](../../README.md), [scenario commands](../../descriptions/sensor_rig_restart_guide.md#command-reference-by-scenario).
+Evidence: [verification](verification.json), [complete stream validation](validation.json), [local checks](local_checks.json). Full preparation/network logs remain in ignored `output/rig_preparation/prepare_20260906_171300_b3a8d9/`; raw files remain on the Pi. [Documentation index](../../../README.md), [scenario commands](../../../descriptions/sensor_rig_restart_guide.md#command-reference-by-scenario).
 
 ## Remaining acceptance
 

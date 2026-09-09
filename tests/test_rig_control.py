@@ -19,6 +19,46 @@ with mock.patch.dict(sys.modules, {'fcntl': types.SimpleNamespace()}):
 
 
 class ControllerGuards(unittest.TestCase):
+    def test_rode_gain_rejects_active_capture_before_mixer_access(self):
+        with mock.patch.object(backend, 'require_idle', side_effect=RuntimeError('capture active')), mock.patch.object(backend.subprocess, 'run') as run:
+            with self.assertRaisesRegex(RuntimeError, 'capture active'):
+                backend.rode_gain(0)
+            run.assert_not_called()
+
+    def test_rode_gain_range_and_readback(self):
+        def control(value):
+            return types.SimpleNamespace(returncode=0, stdout='min=0,max=24\n: values='+str(value)+'\n| dBminmax-min=0.00dB,max=24.00dB\n', stderr='')
+        for value in (-20, 25, True, 1.5):
+            with self.assertRaises(ValueError):
+                backend.rode_gain(value)
+        device={'audio_usb': {'card_id':'II','capture_status':'closed'}}
+        with mock.patch.object(backend, 'require_idle'), mock.patch.object(backend, 'audio_devices', return_value=device), mock.patch.object(backend.subprocess, 'run', side_effect=[control(12),control(0),control(0)]) as run:
+            self.assertEqual(backend.rode_gain(0)['actual_db'], 0)
+            self.assertIn('0', run.call_args_list[1].args[0])
+        with mock.patch.object(backend, 'require_idle'), mock.patch.object(backend, 'audio_devices', return_value=device), mock.patch.object(backend.subprocess, 'run', side_effect=[control(12),control(0),control(24)]):
+            with self.assertRaisesRegex(RuntimeError, 'readback'):
+                backend.rode_gain(0)
+
+    def test_start_refuses_to_launch_when_requested_gain_cannot_be_verified(self):
+        device={key:{'device':key,'capture_status':'closed'} for key in ('audio','audio_usb')}
+        help_result=types.SimpleNamespace(returncode=0,stdout='--enable_usb_audio',stderr='')
+        with mock.patch.object(backend,'require_idle'), mock.patch.object(backend.shutil,'which',return_value='tmux'), mock.patch.object(backend,'audio_devices',return_value=device), mock.patch.object(backend.subprocess,'run',return_value=help_result) as run, mock.patch.object(backend,'rode_gain',side_effect=RuntimeError('readback mismatch')):
+            with self.assertRaisesRegex(RuntimeError,'readback'):
+                backend.start(dict(seconds=30,snapshot_interval_s=10,rode_gain_db=0))
+            self.assertEqual(run.call_count,1)
+
+    def test_validation_is_pinned_and_does_not_fetch_or_start(self):
+        import prepare_pi_recording as prep
+        value=dict(run_id='rig_test',validator_exit=0,report={'streams':{'audio_usb':{'peak_dbfs':-2}}})
+        state=dict(run={'run_id':'rig_test'},finished=True,result={'exit_code':0})
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(rig_control,'ROOT',Path(tmp)), mock.patch.object(rig_control,'remote',return_value=state) as remote, mock.patch.object(prep,'pi_prepare',return_value=value) as validate, mock.patch.object(prep,'validate_result'), mock.patch('builtins.print'):
+            (Path(tmp)/'scripts/ops').mkdir(parents=True)
+            (Path(tmp)/'scripts/ops/check_rig_capture.py').write_text('# checker')
+            self.assertEqual(rig_control.validate_on_pi('rig_test'),2)
+            remote.assert_called_once_with('status',run_id='rig_test')
+            self.assertEqual(validate.call_args.kwargs['run_id'],'rig_test')
+            self.assertTrue((Path(tmp)/'output/operations/control/rig_test/validation_on_pi.json').exists())
+
     def test_standard_timed_and_manual_starts_include_both_microphones(self):
         devices = {key:dict(device=device, capture_status='closed') for key, device in (
             ('audio', 'hw:CARD=sndrpigooglevoi,DEV=0'), ('audio_usb', 'hw:CARD=II,DEV=0'))}
@@ -106,7 +146,7 @@ class ControllerGuards(unittest.TestCase):
             runner.assert_called_once()
             self.assertEqual(Path(runner.call_args.args[0][1]), root / 'scripts/ops/check_rig_capture.py')
             self.assertTrue((dest / 'bme680.csv').exists())
-            result = json.loads((root / 'output/rig_control' / run_id / 'controller_result.json').read_text())
+            result = json.loads((root / 'output/operations/control' / run_id / 'controller_result.json').read_text())
             self.assertEqual(result['transfer']['status'], 'pass')
             self.assertEqual(result['raw_check_exit'], validation_exit)
 

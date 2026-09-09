@@ -1,0 +1,115 @@
+{
+  "date": "2026-09-08",
+  "run_id": "rig_20260908_153708_1fa933ed",
+  "session": "/home/valle/Documents/cooking_arm/logs/session_20260908_153709",
+  "label": "mounted_powerbank_2min",
+  "notes": "User-requested saved two-minute recording; rig interpreted mounted from user confirmation; powered by power bank with known intermittent undervoltage; robot and ventilation state not yet specified; gain explicitly 12dB; last Central pad ON HPF OFF boost OFF, Pi DSP readback unavailable",
+  "requested_seconds": 120,
+  "recorder_exit": 0,
+  "data_checks_status": "pass",
+  "streams": {
+    "bme680.csv": {
+      "status": "pass",
+      "samples": 120,
+      "max_gap_s": 1.355,
+      "achieved_hz": 1.01
+    },
+    "scd4x.csv": {
+      "status": "pass",
+      "samples": 24,
+      "max_gap_s": 5.863,
+      "achieved_hz": 0.201
+    },
+    "pms5003.csv": {
+      "status": "pass",
+      "samples": 88,
+      "max_gap_s": 3.135,
+      "achieved_hz": 0.739
+    },
+    "thermal": {
+      "status": "pass",
+      "samples": 123,
+      "max_gap_s": 1.355,
+      "achieved_hz": 1.036
+    },
+    "camera": {
+      "status": "pass",
+      "samples": 120,
+      "max_gap_s": 1.253,
+      "achieved_hz": 1.01
+    },
+    "audio": {
+      "status": "pass",
+      "seconds": 118.875,
+      "clipped_fraction": [
+        0.0,
+        0.0
+      ]
+    },
+    "audio_usb": {
+      "status": "pass",
+      "seconds": 118.876,
+      "clipped_samples": 0,
+      "peak_dbfs": -30.568913103496055
+    }
+  },
+  "postprocessing": {
+    "checker_exit": 1,
+    "data_report_written_before_optional_chart_failure": true,
+    "error": "Traceback (most recent call last):\n  File \"<stdin>\", line 273, in <module>\n  File \"<stdin>\", line 255, in main\nModuleNotFoundError: No module named 'matplotlib'\n",
+    "no_installation_performed": true
+  },
+  "power": {
+    "source": "Human confirmed power bank; explicitly requested two-minute capture despite known dips",
+    "flags_after": "throttled=0x50000",
+    "kernel_lines": [
+      "[    5.502384] hwmon hwmon2: Undervoltage detected!",
+      "[   92.190358] hwmon hwmon2: Voltage normalised",
+      "[   98.245497] hwmon hwmon2: Undervoltage detected!",
+      "[  102.302528] hwmon hwmon2: Voltage normalised",
+      "[  116.414351] hwmon hwmon2: Undervoltage detected!",
+      "[  120.446352] hwmon hwmon2: Voltage normalised",
+      "[  122.463752] hwmon hwmon2: Undervoltage detected!",
+      "[  150.686355] hwmon hwmon2: Voltage normalised",
+      "[  152.702352] hwmon hwmon2: Undervoltage detected!",
+      "[  156.735235] hwmon hwmon2: Voltage normalised",
+      "[  158.750539] hwmon hwmon2: Undervoltage detected!",
+      "[  166.814531] hwmon hwmon2: Voltage normalised",
+      "[  348.254391] hwmon hwmon2: Undervoltage detected!",
+      "[  352.286550] hwmon hwmon2: Voltage normalised",
+      "[  358.338349] hwmon hwmon2: Undervoltage detected!",
+      "[  364.382351] hwmon hwmon2: Voltage normalised",
+      "[  370.430356] hwmon hwmon2: Undervoltage detected!",
+      "[  374.462635] hwmon hwmon2: Voltage normalised",
+      "[  380.523136] hwmon hwmon2: Undervoltage detected!",
+      "[  384.574353] hwmon hwmon2: Voltage normalised",
+      "[  390.622363] hwmon hwmon2: Undervoltage detected!",
+      "[  394.654352] hwmon hwmon2: Voltage normalised",
+      "[  408.766641] hwmon hwmon2: Undervoltage detected!",
+      "[  412.798366] hwmon hwmon2: Voltage normalised",
+      "[  416.830368] hwmon hwmon2: Undervoltage detected!",
+      "[  418.846372] hwmon hwmon2: Voltage normalised",
+      "[  434.974344] hwmon hwmon2: Undervoltage detected!",
+      "[  439.006356] hwmon hwmon2: Voltage normalised",
+      "[  441.022359] hwmon hwmon2: Undervoltage detected!",
+      "[  445.054373] hwmon hwmon2: Voltage normalised",
+      "[  449.086344] hwmon hwmon2: Undervoltage detected!",
+      "[  457.150341] hwmon hwmon2: Voltage normalised",
+      "[  461.182351] hwmon hwmon2: Undervoltage detected!",
+      "[  465.214349] hwmon hwmon2: Voltage normalised",
+      "[  467.230353] hwmon hwmon2: Undervoltage detected!",
+      "[  473.278343] hwmon hwmon2: Voltage normalised"
+    ],
+    "limitation": "Repeated undervoltage during recording; replace or correct power supply/cable before relying on longer sessions"
+  },
+  "conditions": "Rig interpreted mounted from human yes; machine on/off and ventilation still unspecified. Do not classify as unit-off or unit-on baseline without that information.",
+  "handoff": {
+    "capture_finished": true,
+    "capture_pids": [],
+    "pi_hotspot_left_on": true,
+    "raw_files_downloaded": false,
+    "new_terminal_opened": false
+  },
+  "full_local_report": "output\\rig_control\\rig_20260908_153708_1fa933ed\\two_minute_validation.json",
+  "human_followup": "Later robot-mounted framing/listening and final noise/cooking acceptance remain unverified."
+}
