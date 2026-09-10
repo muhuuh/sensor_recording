@@ -104,6 +104,18 @@ def csv_data(raw, filename, start):
 def db(x, multiplier=20):
     return float(multiplier*np.log10(max(float(x),1e-30)))
 
+def decode_pcm(payload, width, channels):
+    """Decode signed little-endian PCM without mixing active and silent channels."""
+    if width == 3:
+        b=np.frombuffer(payload,dtype=np.uint8).reshape(-1,3).astype(np.int32)
+        ints=b[:,0] | b[:,1]<<8 | b[:,2]<<16
+        values=((ints^0x800000)-0x800000)/8388608.
+    elif width in (2,4):
+        values=np.frombuffer(payload,dtype='<i'+str(width))/(2.**(8*width-1))
+    else:
+        raise ValueError(f'Unsupported PCM width: {width}')
+    return values.reshape(-1,channels)
+
 def audio_profile(raw, filename, start):
     meta = json.loads((raw/('audio_usb_meta.json' if filename=='audio_usb.wav' else 'audio_meta.json')).read_text())
     levels, spectra, bands = [], [], [(0,100),(100,300),(300,1000),(1000,4000),(4000,12000),(12000,24001)]
@@ -116,12 +128,7 @@ def audio_profile(raw, filename, start):
         fs, channels, width, expected = w.getframerate(),w.getnchannels(),w.getsampwidth(),w.getnframes()
         active = meta['active_channel']
         while payload:=w.readframes(fs):
-            if width==3:
-                b=np.frombuffer(payload,dtype=np.uint8).reshape(-1,3).astype(np.int32)
-                ints=b[:,0] | b[:,1]<<8 | b[:,2]<<16
-                samples=((ints^0x800000)-0x800000).reshape(-1,channels)/8388608.
-            else:
-                samples=np.frombuffer(payload,dtype='<i4').reshape(-1,channels)/2147483648.
+            samples=decode_pcm(payload,width,channels)
             x=samples[:,active]
             ac=x-x.mean()
             total+=float(x.sum()); squares+=float(x@x); peak=max(peak,float(abs(x).max()))
@@ -189,6 +196,9 @@ def main(argv=None):
     config_path=args.config.resolve()
     config=json.loads(config_path.read_text(encoding='utf-8'))
     if config['study_id']!=STUDY.name:raise ValueError('Wrong study ID')
+    if config.get('mode')=='feasibility':
+        from feasibility import run
+        return run(config_path,args.run_id)
     SESSIONS=tuple(config['sessions'])
     if not SESSIONS or len(SESSIONS)>len(COLORS) or len(set(SESSIONS))!=len(SESSIONS):
         raise ValueError('This comparison currently supports one or two distinct sessions')

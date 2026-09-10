@@ -6,6 +6,8 @@ Record the Raspberry Pi's seven sensors together, preserve the recordings locall
 
 ## Repository map
 
+This is the authoritative placement map. [AGENTS](AGENTS.md#start-or-resume-a-task) defines when to consult these owners and requires a [completion review](AGENTS.md#mandatory-completion-review) before handing off substantial work. Find task progress through the plans index, working investigation history through its linked scratchpad, and reusable research/results through the study index.
+
 | Need | Authoritative home | When to add something |
 | --- | --- | --- |
 | Original recordings and their conditions | `raw_logs/pi_sessions/<session-id>/` + [session catalog](docs/sessions.csv) | One folder and catalog row per verified import; all supplied streams together; explicitly label authorized subsets |
@@ -41,8 +43,8 @@ Keep the Windows/Pi split: Windows commands control the existing Pi installation
 | Validate saved files on laptop or Pi | [check_rig_capture.py](scripts/ops/check_rig_capture.py) |
 | Optional standalone microphone commissioning | [usb_microphone_test.py](scripts/ops/usb_microphone_test.py), [usb_microphone_probe.py](rasp_pi/usb_microphone_probe.py) |
 | Hotspot, ready terminal, SSH recovery | [rig_hotspot.ps1](scripts/ops/rig_hotspot.ps1), [rig_recording_terminal.ps1](scripts/ops/rig_recording_terminal.ps1), [restore_pi_ssh_key.ps1](scripts/ops/restore_pi_ssh_key.ps1) |
-| Baseline calculations | [robot-baseline/analyze.py](studies/robot-baseline/analyze.py), owned by that study |
-| Local regression checks | [control](tests/test_rig_control.py), [preparation](tests/test_prepare_pi_recording.py), [snapshots](tests/test_sensor_snapshots.py), [dual audio](tests/test_dual_audio.py), [standalone mic](tests/test_usb_microphone_test.py), [repository contracts](tests/test_repository_structure.py) |
+| Baseline and feasibility calculations | [analyze.py](studies/robot-baseline/analyze.py) entry point and [feasibility.py](studies/robot-baseline/feasibility.py) methods, owned by that study |
+| Local regression checks | [control](tests/test_rig_control.py), [preparation](tests/test_prepare_pi_recording.py), [snapshots](tests/test_sensor_snapshots.py), [dual audio](tests/test_dual_audio.py), [standalone mic](tests/test_usb_microphone_test.py), [repository contracts](tests/test_repository_structure.py), [feasibility calculations](tests/test_feasibility.py) |
 
 ### Local output and retained evidence
 

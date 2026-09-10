@@ -1,0 +1,31 @@
+{
+  "study_id": "robot-baseline",
+  "mode": "feasibility",
+  "purpose": "Descriptive robot cooking and burning feasibility; no model training",
+  "optional_noise_trials": false,
+  "input_groups": [
+    {"input_manifest": "results/2026-09-08-no-cooking/input_manifest.json", "sessions": ["session_20260908_153709", "session_20260908_154145"]},
+    {"input_manifest": "cooking_input_manifest.json", "sessions": ["session_20260909_142638", "session_20260909_143744", "session_20260909_144641", "session_20260909_145805", "session_20260909_151314"]}
+  ],
+  "session_labels": ["B1", "B2", "C1", "C2", "C3", "C4", "C5"],
+  "annotations": "docs/session_events.csv",
+  "audio": {
+    "highpass_hz": 20,
+    "highpass_order": 1,
+    "sample_rate_hz": 48000,
+    "welch_nperseg": 2048,
+    "welch_hop": 512,
+    "bands_hz": [[20,100],[100,300],[300,1000],[1000,4000],[4000,8000],[8000,16000],[16000,24001]],
+    "feature_domain_hz": [20,20000],
+    "pcen": {"gain":0.8,"bias":2.0,"power":0.5,"time_constant_s":10.0,"eps":0.000001,"magnitude_scale":2147483648.0},
+    "exclude_startup_s":5,
+    "noise_reference": "Equal-weight mean PSD from last30s of B1/B2 after startup; provisional robot background, may include handling/speech",
+    "suppression_amplitude_floor":0.25,
+    "listen_gain_limit_db":18,
+    "listen_intervals": [["B2",10,30],["C1",30,50],["C5",30,50],["C4",15,35],["C4",75,95],["C4",135,155]]
+  },
+  "sensors": {"opening_reference_s":[5,30],"warmup_flag_s":30,"rolling_median_s":15,"slope_s":30,"max_age_s":{"bme680":2.5,"pms5003":3.0,"scd4x":10.0}},
+  "comparison_windows_s": [[5,30],[30,60],[60,120],[120,180],[180,240],[240,360]],
+  "window_interpretation": "Recording-elapsed screening only; variable SSH notification and human robot-start delays mean equal seconds are not equal cooking progress. C2 starts mid-cooking. Event/stage review RF-B4/RF-B5 remains pending; no numeric offsets applied. C4 burning estimated60-120s with unconfirmed recording-versus-cooking time origin; early browning may precede it. C1/C2/C5 reported non-burning; C3 unknown. No initial window is assumed cooking-free. See README.md#recording-time-and-cooking-progress.",
+  "historical_code": {"path":"C:/Users/valen/Documents/Code/cooking/scripts/data/cookprep.py","sha256":"de70d7f2a60c24c0b797814348f3b3678e762a004cc7329f3edf355d7832bbdb","use":"Reviewed for methods only; never imported or executed"}
+}

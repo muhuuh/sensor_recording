@@ -34,7 +34,7 @@
   "selected_local_run": "baseline-20260908",
   "pending_cooking_comparison": {
     "recorded_date": "2026-09-09",
-    "status": "All five non-vision USB subsets imported and hash-verified on laptop; original USB copies preserved. Sessions1,2,5 prior Pi file checks passed; sessions3,4 retain both-microphone capture-loss flags. Cooking analysis not started; baseline selection unchanged.",
+    "status": "Five non-vision subsets imported; first descriptive pass reviewed. Comparable intervals, raw listening and final feasibility remain open; baseline selection unchanged.",
     "sessions": [
       {
         "session_id": "session_20260909_142638",
@@ -120,14 +120,21 @@
       "distance_comparison_reference": "Other September9 cooking sessions used the same nearby pot; session2 was farther from the rig",
       "recipe_and_stage_times": "not specified",
       "camera_scope": "User confirmed cameras were not placed for these five cooking recordings and requested omitting vision files from the USB copy. RGB camera_frames and thermal mlx90640.npz excluded from transfer; complete originals remain on Pi.",
-      "burning_context_source": "../../docs/session_events.csv; September9 user confirmation: non-burning1/2/5, burning4 with estimated60-120s onset; session3 unknown"
+      "burning_context_source": "../../docs/session_events.csv; September9 user confirmation: non-burning1/2/5, burning4 with estimated60-120s onset; session3 unknown",
+      "start_timing_clarification": {
+        "source": "User September10 follow-up about next steps and recording timing",
+        "sequence": "For C1/C3/C4/C5: SSH capture start; user reads ready notification later; user tells robot owner to initiate cooking. Delays differ by session; exact offsets unknown. C2 capture began mid-cooking.",
+        "observed_events": "../../docs/session_events.csv",
+        "method_and_limits": "README.md#recording-time-and-cooking-progress"
+      }
     },
     "comparison_constraints": [
       "Sessions1,3,4,5 began shortly before cooking; locate each actual onset before selecting its pre-cooking lead-in. Session2 began mid-cooking and has no captured onset: its opening is not a no-cooking baseline.",
       "Only session2 used the farther pot. Sessions1,3,4,5 used the same nearby pot; keep session2 geometry distinct when comparing sound or gas/particle response.",
       "Exact delay, lead-in duration and distances remain unknown; do not invent numeric offsets or equate recording start with cooking onset.",
       "Power-bank undervoltage risk and per-session capture faults remain separate from the corrected timing/geometry. Same12dB gain does not establish stable power.",
-      "September8 references had different cooling histories and cameras not set up; preserve their existing limitations."
+      "September8 references had different cooling histories and cameras not set up; preserve their existing limitations.",
+      "September10 clarification: recording elapsed time is not shared cooking progress. Use verified equivalent event anchors or justified stage/within-session intervals with uncertainty; no forced peak alignment. C4 burn-time origin remains unconfirmed. See README.md#recording-time-and-cooking-progress."
     ],
     "imaging_in_scope": false,
     "usb_transfer": {
@@ -153,6 +160,24 @@
       "analysis_performed": false
     },
     "event_annotations": "../../docs/session_events.csv",
-    "feasibility_plan": "../../plans/robot_feasibility_backlog.md"
+    "feasibility_plan": "../../plans/robot_feasibility_backlog.md",
+    "working_analysis": {
+      "execution_status": "Paused after first pass at user request; documentation/planning only until asked to resume analysis",
+      "config": "feasibility.json",
+      "run": "../../output/studies/robot-baseline/feasibility-20260909/run.json",
+      "findings": "README.md#working-findings-and-decisions",
+      "backlog": "../../plans/robot_feasibility_backlog.md",
+      "status": "Preliminary numerical/visual review; listening and source attribution pending; no final result selected",
+      "review_corrections": "Original run retains its original source/config. Future code excludes startup and near-full-scale audio frames from summaries and disables optional noise trials by default. F1 identifies the affected C1 I2S frame.",
+      "task_mapping": "README.md#run-evidence-and-backlog-mapping",
+      "research_register": "README.md#research-and-preprocessing-decisions",
+      "next_planned_tasks": [
+        "RF-B4",
+        "RF-B5",
+        "RF-B6"
+      ],
+      "environmental_research_prerequisite": "RF-A7 before RF-C3 interpretation",
+      "timing_review": "README.md#recording-time-and-cooking-progress; RF-A6.1 context recorded; RF-B4.1-RF-B4.3/RF-B5 anchor review pending. Original run annotations remain unchanged."
+    }
   }
 }
