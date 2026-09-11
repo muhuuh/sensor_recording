@@ -118,7 +118,7 @@
       "recording_delay_s": null,
       "pot_to_rig_distance_m": null,
       "distance_comparison_reference": "Other September9 cooking sessions used the same nearby pot; session2 was farther from the rig",
-      "recipe_and_stage_times": "not specified",
+      "recipe_and_stage_times": "Dish relationships supplied September11; dish names/quantities unspecified; human heating bounds in shared event table",
       "camera_scope": "User confirmed cameras were not placed for these five cooking recordings and requested omitting vision files from the USB copy. RGB camera_frames and thermal mlx90640.npz excluded from transfer; complete originals remain on Pi.",
       "burning_context_source": "../../docs/session_events.csv; current September10 revision: C4 burning about3s after heating start97s, nominal RODE100s, attributed by user to no oil. Earlier60-120s estimate superseded. C1/C2/C5 non-burning; C3 unknown.",
       "start_timing_clarification": {
@@ -143,6 +143,15 @@
         "condition": "No oil in C4 pot; user attributes rapid burning to this rather than excessive heat or time",
         "comparison_limit": "Comparison-session oil conditions unspecified; no-oil effects may confound a burn-specific signal",
         "event_owner": "../../docs/session_events.csv; old estimate explicitly superseded"
+      },
+      "dish_comparison": {
+        "source": "User September11 after F7",
+        "primary_pair": [
+          "session_20260909_145805",
+          "session_20260909_151314"
+        ],
+        "relationship": "C4 and C5 same dish; C1 and C3 each different dishes; C2 relationship not supplied",
+        "unknown": "Dish names, amounts, comparison oil and matched power settings"
       }
     },
     "comparison_constraints": [
@@ -181,22 +190,30 @@
     "event_annotations": "../../docs/session_events.csv",
     "feasibility_plan": "../../plans/robot_feasibility_backlog.md",
     "working_analysis": {
-      "execution_status": "September10 human RODE listening observations recorded (RF-B5.2); next refine usable intervals/source attribution and comparison basis RF-B4.2/RF-B4.3. Broader analysis/preprocessing remains paused.",
+      "execution_status": "September11 RF-B6.3 finer source characterization complete; F8/H1 scope/dish context and F9 promising case-level audio evidence recorded. Cleaning benefit and environmental interpretation pending.",
       "config": "feasibility.json",
       "run": "../../output/studies/robot-baseline/feasibility-20260909/run.json",
       "findings": "README.md#working-findings-and-decisions",
       "backlog": "../../plans/robot_feasibility_backlog.md",
-      "status": "Human heating boundaries and sound-category report available; food-specific separation and burning comparisons remain unvalidated; no final result selected",
+      "status": "Promising audio process observability and same-dish C4/C5 differences; food isolation, cleaning benefit, mechanism and generalization unvalidated; no final multimodal result selected",
       "review_corrections": "Original run retains its original source/config. Future code excludes startup and near-full-scale audio frames from summaries and disables optional noise trials by default. F1 identifies the affected C1 I2S frame.",
       "task_mapping": "README.md#run-evidence-and-backlog-mapping",
       "research_register": "README.md#research-and-preprocessing-decisions",
       "next_planned_tasks": [
-        "RF-B4",
-        "RF-B5",
-        "RF-B6"
+        "RF-D2.1",
+        "RF-D2.2",
+        "RF-D2.3",
+        "RF-D3",
+        "RF-A7",
+        "RF-C3"
       ],
       "environmental_research_prerequisite": "RF-A7 before RF-C3 interpretation",
-      "timing_review": "README.md#human-labelled-heating-intervals-and-sound-sources; human RODE heating bounds and revised C4 burn estimate recorded; capture-loss/stream mapping and reference selection remain open. Original run annotations unchanged."
+      "timing_review": "Human anchors preserve pre/post context; event-relative comparison uses original RODE time, launch-only I2S proxy and +/-5/10s sensitivity scenarios, not uncertainty bounds. C3/C4 loss remains unresolved.",
+      "interval_review_run": "../../output/studies/robot-baseline/intervals-20260911/run.json",
+      "interval_review_findings": "README.md#interval-review-with-pre-and-post-context",
+      "hypothesis_register": "README.md#feasibility-scope-and-drying-hypothesis",
+      "source_review_run": "../../output/studies/robot-baseline/source-review-20260911/run.json",
+      "source_review_findings": "README.md#source-characterization-and-same-dish-feasibility"
     }
   }
 }

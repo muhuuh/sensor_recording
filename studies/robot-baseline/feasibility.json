@@ -3,6 +3,35 @@
   "mode": "feasibility",
   "purpose": "Descriptive robot cooking and burning feasibility; no model training",
   "optional_noise_trials": false,
+  "source_review": {
+    "parent_interval_run": "intervals-20260911",
+    "nperseg": 8192,
+    "hop": 2048,
+    "tone_band_hz": [10950,11080],
+    "sidebands_hz": [[10600,10800],[11200,11400]],
+    "rumble_band_hz": [180,280],
+    "broad_band_hz": [4000,16000],
+    "low_band_hz": [100,1000],
+    "filter_preroll_s": 1,
+    "display_median_frames": 23,
+    "purpose": "RF-B6.3: characterize predeclared F7 rumble/tone candidates and C4 early-to-late trajectory; source identity/drying are hypotheses, not labels. No denoised audio or trained threshold."
+  },
+  "interval_review": {
+    "parent_run": "feasibility-20260909",
+    "labels": ["C1", "C3", "C4", "C5"],
+    "anchor_shifts_s": [-10, -5, 0, 5, 10],
+    "transition_context_s": 30,
+    "minimum_summary_s": 10,
+    "windows": {
+      "background_earlier": ["start", -90, -60],
+      "background_near": ["start", -45, -15],
+      "heating_early": ["start", 15, 45],
+      "heating_middle": ["start", 90, 120],
+      "heating_late": ["end", -45, -15],
+      "post": ["end", 15, 45]
+    },
+    "interpretation": "Fixed candidates chosen before results, not certified speech/handling-free references. +/-5/10s shifts test sensitivity, not estimated uncertainty. Full pre/post context retained; induction transitions are review material, not steady reference data. Host launch offsets do not establish sample sync, especially C3/C4 losses."
+  },
   "input_groups": [
     {"input_manifest": "results/2026-09-08-no-cooking/input_manifest.json", "sessions": ["session_20260908_153709", "session_20260908_154145"]},
     {"input_manifest": "cooking_input_manifest.json", "sessions": ["session_20260909_142638", "session_20260909_143744", "session_20260909_144641", "session_20260909_145805", "session_20260909_151314"]}

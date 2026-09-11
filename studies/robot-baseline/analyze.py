@@ -192,13 +192,20 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',type=Path,default=STUDY/'study.json')
     parser.add_argument('--run-id',help='New unique local run ID; an existing run is never overwritten')
+    parser.add_argument('--review-intervals', action='store_true', help='Review cached audio with current human event anchors; no raw preprocessing')
+    parser.add_argument('--review-sources', action='store_true', help='Characterize predeclared background and heating-tone bands in original audio')
     args=parser.parse_args(argv)
     config_path=args.config.resolve()
     config=json.loads(config_path.read_text(encoding='utf-8'))
     if config['study_id']!=STUDY.name:raise ValueError('Wrong study ID')
     if config.get('mode')=='feasibility':
-        from feasibility import run
-        return run(config_path,args.run_id)
+        if args.review_intervals and args.review_sources:
+            raise ValueError('Select one review mode')
+        from feasibility import run, review_intervals, review_sources
+        method=review_sources if args.review_sources else review_intervals if args.review_intervals else run
+        return method(config_path,args.run_id)
+    if args.review_intervals or args.review_sources:
+        raise ValueError('Interval review requires the feasibility configuration')
     SESSIONS=tuple(config['sessions'])
     if not SESSIONS or len(SESSIONS)>len(COLORS) or len(set(SESSIONS))!=len(SESSIONS):
         raise ValueError('This comparison currently supports one or two distinct sessions')

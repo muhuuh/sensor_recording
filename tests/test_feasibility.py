@@ -70,6 +70,43 @@ class FeasibilityContracts(unittest.TestCase):
             self.assertIsNone(f.optional_noise_trials(None,{}, {},{}))
             listen.assert_not_called();align.assert_not_called()
 
+    def test_interval_context_preserves_pre_post_and_bounds_short_tail(self):
+        cfg=self.config['interval_review']
+        spans=f.interval_bounds(150,397,429.625,cfg)
+        self.assertEqual(spans['pre_context'],(0.,150,'context_only'))
+        self.assertEqual(spans['start_transition'],(120,180,'context_only'))
+        self.assertEqual(spans['post'],(412,429.625,'summary_candidate'))
+        self.assertEqual(spans['post_context'],(397,429.625,'context_only'))
+        self.assertEqual(f.interval_bounds(150,397,429.625,cfg,10)['heating_early'],
+                         (175,205,'summary_candidate'))
+
+    def test_cached_mask_handles_legacy_clips_partial_frames_and_proxy_offset(self):
+        rows=[dict(audio_elapsed_s=t,window_s=1,startup_flag=int(t==0),
+                   raw_peak_dbfs=0 if t==2 else -10) for t in range(5)]
+        np.testing.assert_array_equal(f.cached_interval_mask(rows,0,4.5),[False,True,False,True,False])
+        np.testing.assert_array_equal(f.cached_interval_mask(rows,1,4,-.01),[False,False,False,True,False])
+
+    def test_source_tonal_contrast_does_not_call_flat_broadband_a_tone(self):
+        cfg=self.config['source_review'];freq=np.fft.rfftfreq(8192,1/48000)
+        flat=np.full((len(freq),2),1e-9)
+        result=f.source_band_features(flat,freq,cfg)
+        np.testing.assert_allclose(result['tone_local_contrast_db'],0,atol=1e-12)
+        x=.1*np.sin(2*np.pi*11015.625*np.arange(48000)/48000)
+        ff,p=signal.welch(x,48000,nperseg=8192,noverlap=6144)
+        result=f.source_band_features(p[:,None],ff,cfg)
+        self.assertGreater(result['tone_local_contrast_db'][0],40)
+        self.assertAlmostEqual(result['tone_dbfs'][0],10*np.log10(.1**2/2),places=5)
+
+    def test_source_frames_keep_file_time_and_exclude_full_scale_overlap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw=Path(tmp);fs=48000;x=.02*np.sin(2*np.pi*230*np.arange(8*fs)/fs);x[int(6.5*fs)]=.99999
+            with wave.open(str(raw/'audio_usb.wav'),'wb') as w:
+                w.setnchannels(1);w.setsampwidth(4);w.setframerate(fs);w.writeframes((x*2147483648).astype('<i4').tobytes())
+            freq,t,p,valid=f.source_window(raw,'rode',6,7,0,{'active_channel':0},self.config)
+            self.assertGreater(valid.sum(),0);self.assertGreater((~valid).sum(),0)
+            self.assertTrue(np.all(t>=6+8192/(2*fs)-1e-9));self.assertTrue(np.all(t<=7-8192/(2*fs)+1e-9))
+            self.assertTrue(np.all(abs(t[~valid]-6.5)<=8192/(2*fs)))
+
     def test_overrun_logs_override_false_metadata_without_discarding_wav(self):
         with tempfile.TemporaryDirectory() as tmp:
             raw=Path(tmp);fs=48000;t=np.arange(fs*2)/fs

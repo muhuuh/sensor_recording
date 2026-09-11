@@ -416,6 +416,330 @@ def make_plots(out,audio,sensor,windows):
     fig.savefig(out/'time_frequency.png');plt.close(fig)
 
 
+def interval_bounds(start, end, duration, cfg, shift=0):
+    """Analysis candidates are separate from observed events and full context."""
+    anchors = {'start': start+shift, 'end': end+shift}
+    spans = {name: (anchors[event]+lo, anchors[event]+hi, 'summary_candidate')
+             for name, (event, lo, hi) in cfg['windows'].items()}
+    pad = cfg['transition_context_s']
+    spans.update(pre_context=(0, start+shift, 'context_only'),
+                 start_transition=(start+shift-pad, start+shift+pad, 'context_only'),
+                 end_transition=(end+shift-pad, end+shift+pad, 'context_only'),
+                 post_context=(end+shift, duration, 'context_only'))
+    return {name: (max(0., lo), min(duration, hi), role)
+            for name, (lo, hi, role) in spans.items() if min(duration, hi)>max(0., lo)}
+
+
+def cached_interval_mask(rows, lo, hi, rode_to_mic=0):
+    """Whole frames only. Legacy cache lacks clip counts, so also inspect peak."""
+    return np.array([lo <= r['audio_elapsed_s']+rode_to_mic
+                     and r['audio_elapsed_s']+rode_to_mic+r['window_s'] <= hi
+                     and not r['startup_flag']
+                     and not r.get('near_full_scale_count', 0)
+                     and r['raw_peak_dbfs'] < db(.999) for r in rows], dtype=bool)
+
+
+def interval_metrics(rows, psd, freq, mask):
+    if not mask.any():
+        return {'n_seconds': 0}
+    selected = [r for r, keep in zip(rows, mask) if keep]
+    metrics = {}
+    for key in ('clean_rms_dbfs', 'high_low_db', 'band_100_300_dbfs',
+                'band_300_1000_dbfs', 'band_1000_4000_dbfs',
+                'band_4000_8000_dbfs', 'band_8000_16000_dbfs'):
+        x = np.array([r[key] for r in selected])
+        metrics[key] = dict(zip(('p10','median','p90'), map(float,np.percentile(x,[10,50,90]))))
+    mean = psd[mask].mean(axis=0)
+    peaks, _ = signal.find_peaks(mean)
+    peaks = peaks[(freq[peaks]>=4000)&(freq[peaks]<20000)]
+    peaks = sorted(peaks, key=lambda i: mean[i], reverse=True)[:3]
+    return {'n_seconds': len(selected), 'metrics': metrics,
+            'strongest_high_frequency_local_peaks_hz': [float(freq[i]) for i in peaks],
+            'peak_interpretation': 'Peaks in mean cached PSD at 23.4375Hz bin spacing; not verified induction frequencies'}
+
+
+def review_intervals(config_path, run_id=None):
+    """RF-B4.2/B4.3 and RF-B6.1: reuse cache; no filtering/audio derivatives."""
+    config = json.loads(config_path.read_text(encoding='utf-8'))
+    cfg = config['interval_review']
+    base = ROOT/'output/studies'/STUDY.name
+    parent = (base/cfg['parent_run']).resolve()
+    if parent.parent != base.resolve():
+        raise ValueError('Parent run must be in this study')
+    inherited = json.loads((parent/'run.json').read_text())
+    if inherited['status'] != 'complete':
+        raise ValueError('Incomplete parent')
+    for name, expected in inherited['sources'].items():
+        if digest(parent/'source'/Path(name).name) != expected:
+            raise ValueError('Parent source snapshot mismatch')
+    if digest(parent/'source/session_events.csv') != inherited['annotations_sha256']:
+        raise ValueError('Parent annotations changed')
+    files = [parent/n for n in ('run.json','audio_features.csv','spectra.npz','quality.json')]
+    annotations = ROOT/config['annotations']
+    input_hashes = {p.relative_to(ROOT).as_posix():digest(p) for p in files+[annotations]}
+    quality = json.loads((parent/'quality.json').read_text())
+    with annotations.open(newline='',encoding='utf-8') as handle:
+        events = [r for r in csv.DictReader(handle) if r['event']=='cooking_on_induction_reported']
+    with (parent/'audio_features.csv').open(newline='') as handle:
+        records = [{k: v if k in ('label','session_id','microphone') else float(v)
+                    for k,v in r.items()} for r in csv.DictReader(handle)]
+    groups = {(label,mic):[r for r in records if r['label']==label and r['microphone']==mic]
+              for label in cfg['labels'] for mic in MIC_FILES}
+    cache = np.load(parent/'spectra.npz',allow_pickle=False)
+    freq = cache['frequency_hz']
+    for (label,mic), rows in groups.items():
+        if [r['audio_elapsed_s'] for r in rows] != list(range(len(rows))):
+            raise ValueError('Missing, duplicate or unordered cached audio frames')
+        p = cache[f'{label}_{mic}_psd']
+        if p.shape != (len(rows),len(freq)) or not np.isfinite(p).all() or (p<0).any():
+            raise ValueError('Invalid PSD cache')
+        # Verify feature/cache relationship; current source is not a replay of parent code.
+        ratio = 10*np.log10(p[:,(freq>=4000)&(freq<16000)].sum(axis=1)/p[:,(freq>=100)&(freq<1000)].sum(axis=1))
+        np.testing.assert_allclose(ratio,[r['high_low_db'] for r in rows],atol=1e-8)
+    run_id = run_id or datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'_'+uuid.uuid4().hex[:8]
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}',run_id):
+        raise ValueError('Invalid run ID')
+    out = base/run_id
+    out.mkdir(exist_ok=False)
+    (out/'source').mkdir()
+    sources = [STUDY/'analyze.py',Path(__file__)]
+    for path in sources+[annotations]:
+        shutil.copyfile(path,out/'source'/path.name)
+    provenance = dict(study_id=STUDY.name,run_id=run_id,status='running',
+        created_utc=datetime.now(timezone.utc).isoformat(),tasks=['RF-B4.2','RF-B4.3','RF-B6.1'],
+        parent_run=cfg['parent_run'],config=config,config_sha256=digest(config_path),
+        annotations_sha256=digest(annotations),input_hashes=input_hashes,
+        sources={p.relative_to(ROOT).as_posix():digest(p) for p in sources},
+        git_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        python=platform.python_version(),packages={n:importlib.metadata.version(n) for n in ['numpy','scipy','matplotlib']},
+        scope='Cached audio interval review; raw files not decoded or changed; no denoising or sensor analysis',
+        inherited_raw_verification='Parent records verified raw hashes; raw files not rehashed in this cache-only review',
+        cache_validation='Current consumed hashes recorded; contiguous frames, PSD shape and high/low ratio checked; original cache has no historical artifact hashes')
+    dump(out/'run.json',provenance)
+    temp = tempfile.TemporaryDirectory(prefix='sensor-interval-plots-')
+    os.environ['MPLCONFIGDIR']=temp.name
+    try:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        fig, axes = plt.subplots(len(cfg['labels']),2,figsize=(15,12),sharey=True,layout='constrained')
+        sfig, saxes = plt.subplots(len(cfg['labels']),2,figsize=(15,12),sharex=True,sharey='col',layout='constrained')
+        intervals, comparison = [], {}
+        for rownum,label in enumerate(cfg['labels']):
+            sid=quality[label]['session_id']
+            matches=[e for e in events if e['session_id']==sid]
+            if len(matches)!=1 or 'audio_usb.wav' not in matches[0]['time_basis']:
+                raise ValueError('Expected one RODE-file heating anchor')
+            start,end=map(float,(matches[0]['start_s'],matches[0]['end_s']))
+            duration=quality[label]['audio']['rode']['seconds']
+            if not 0 <= start < end <= duration:
+                raise ValueError('Invalid human bounds')
+            comparison[label] = dict(session_id=sid,rode_heating_bounds_s=[start,end],audio={})
+            for col,mic in enumerate(('rode','i2s')):
+                q=quality[label]['audio'][mic];rows=groups[label,mic];psd=cache[f'{label}_{mic}_psd']
+                offset=q['host_launch_offset_s']-quality[label]['audio']['rode']['host_launch_offset_s']
+                result={'quality':q,'mic_file_time_to_rode_axis_add_s':offset,
+                        'mapping':'RODE file axis is direct; I2S launch-offset proxy only, not synchronized samples', 'scenarios':{}}
+                for shift in cfg['anchor_shifts_s']:
+                    result['scenarios'][str(shift)]={}
+                    for name,(lo,hi,role) in interval_bounds(start,end,duration,cfg,shift).items():
+                        mask=cached_interval_mask(rows,lo,hi,offset)
+                        if shift==0:
+                            intervals.append(dict(label=label,session_id=sid,microphone=mic,
+                                file='raw_logs/pi_sessions/'+sid+'/'+MIC_FILES[mic]+'.wav',interval=name,role=role,
+                                rode_axis_start_s=lo,rode_axis_end_s=hi,mic_file_start_s=max(0,lo-offset),
+                                mic_file_end_s=min(q['seconds'],hi-offset),included_full_seconds=int(mask.sum()),
+                                capture_loss_flag=int(q['capture_errors']),anchor_precision='human estimate; unspecified',
+                                source_status='candidate, not independently certified free of speech/handling'))
+                        if role=='context_only':continue
+                        stats=interval_metrics(rows,psd,freq,mask)
+                        stats['sufficient_length']=stats['n_seconds']>=cfg['minimum_summary_s']
+                        result['scenarios'][str(shift)][name]=stats
+                        if shift==0 and stats['sufficient_length']:
+                            saxes[rownum,col].plot(freq,10*np.log10(np.maximum(psd[mask].mean(axis=0),1e-30)),label=name.replace('_',' '),lw=1)
+                comparison[label]['audio'][mic]=result
+                t=np.array([r['audio_elapsed_s'] for r in rows])+offset-start
+                use=(freq>=100)&(freq<=20000)
+                mesh=axes[rownum,col].pcolormesh(t+.5,freq[use],10*np.log10(np.maximum(psd[:,use].T,1e-30)),
+                                               shading='auto',vmin=-115,vmax=-45,cmap='magma',rasterized=True)
+                axes[rownum,col].set_yscale('log');axes[rownum,col].set_ylim(100,20000)
+                axes[rownum,col].set_title(f'{label} / {mic.upper()}'+(' / capture gaps' if q['capture_errors'] else ''))
+                for anchor in (0,end-start):
+                    axes[rownum,col].axvspan(anchor-30,anchor+30,color='cyan',alpha=.12)
+                    axes[rownum,col].axvline(anchor,color='cyan',lw=1)
+                axes[rownum,col].set_xlabel('Seconds relative to human heating start (RODE axis)')
+                axes[rownum,col].set_ylabel('Frequency, Hz')
+                saxes[rownum,col].set_xscale('log');saxes[rownum,col].set_xlim(100,20000)
+                saxes[rownum,col].set_title(f'{label} / {mic.upper()}')
+                saxes[rownum,col].set_xlabel('Frequency, Hz');saxes[rownum,col].set_ylabel('Mean PSD, dBFS/Hz')
+                saxes[rownum,col].grid(alpha=.15)
+        fig.suptitle('Full pre/heating/post audio context — existing 1s Welch spectra\nCyan: human start/removal and ±30s review context; no hard cropping or source separation')
+        fig.colorbar(mesh,ax=axes,label='PSD dBFS/Hz; fixed scale across microphones/sessions',shrink=.7)
+        fig.savefig(out/'context.png',dpi=150);plt.close(fig)
+        saxes[0,0].legend(fontsize=8,loc='lower left')
+        sfig.suptitle('Fixed candidate intervals — background, heating and post context\nSame-session mean PSD; absolute microphone sensitivities are not calibrated')
+        sfig.savefig(out/'spectra.png',dpi=150);plt.close(sfig)
+        csv_write(out/'intervals.csv',intervals)
+        dump(out/'comparison.json',dict(method=cfg,sessions=comparison,
+            exclusions='Startup and near-full-scale frames excluded using cached peak; no source-based masking. B1/B2 remain separate historical context; C2 cannot be event-aligned.',
+            uncertainty='1s observations are correlated, not independent samples. Shift scenarios are sensitivity only; they do not bound unknown capture loss. No food-only or burn-specific attribution.'))
+        for path,expected in input_hashes.items():
+            if digest(ROOT/path)!=expected:raise ValueError('Input changed during review')
+        provenance.update(status='complete',inputs_unchanged_after=True,
+            artifacts=sorted(p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()))
+        dump(out/'run.json',provenance)
+        print(json.dumps({'status':'complete','output':str(out),'interval_rows':len(intervals)}),flush=True)
+    except Exception as exc:
+        provenance.update(status='failed',error=repr(exc));dump(out/'run.json',provenance)
+        raise
+    finally:
+        cache.close();temp.cleanup()
+    return out
+
+
+def source_band_features(psd, freq, cfg):
+    """Predeclared physical band power and local tonal contrast; no classifier."""
+    def select(bounds):
+        lo,hi=bounds
+        return (freq>=lo)&(freq<hi)
+    df=freq[1]-freq[0]
+    bands={name:select(cfg[name+'_band_hz']) for name in ('tone','rumble','broad','low')}
+    side=np.logical_or.reduce([select(b) for b in cfg['sidebands_hz']])
+    if not all(mask.any() for mask in [*bands.values(),side]):
+        raise ValueError('Frequency grid does not cover configured bands')
+    result={name+'_dbfs':10*np.log10(np.maximum(psd[mask].sum(axis=0)*df,1e-30))
+            for name,mask in bands.items()}
+    result['tone_local_contrast_db']=10*np.log10(np.maximum(psd[bands['tone']].mean(axis=0),1e-30)/
+                                                np.maximum(psd[side].mean(axis=0),1e-30))
+    result['broad_low_db']=result['broad_dbfs']-result['low_dbfs']
+    return result
+
+
+def source_window(raw, mic, lo, hi, proxy_offset, quality, config):
+    """Read original samples with filter preroll; frame times stay on RODE axis."""
+    cfg=config['source_review'];stem=MIC_FILES[mic]
+    with wave.open(str(raw/(stem+'.wav')),'rb') as handle:
+        fs=handle.getframerate();duration=handle.getnframes()/fs
+        first=max(0.,lo-proxy_offset);last=min(duration,hi-proxy_offset)
+        read_first=max(0,int((first-cfg['filter_preroll_s'])*fs))
+        read_last=min(handle.getnframes(),int(last*fs))
+        handle.setpos(read_first)
+        x=decode_pcm(handle.readframes(read_last-read_first),handle.getsampwidth(),handle.getnchannels())[:,quality['active_channel']]
+    if fs!=config['audio']['sample_rate_hz']:raise ValueError('Unexpected sample rate')
+    sos=signal.butter(config['audio']['highpass_order'],config['audio']['highpass_hz'],fs=fs,btype='highpass',output='sos')
+    clean,_=signal.sosfilt(sos,x,zi=signal.sosfilt_zi(sos)*x[0])
+    n=cfg['nperseg'];hop=cfg['hop']
+    freq,t,psd=signal.spectrogram(clean,fs,window='hann',nperseg=n,noverlap=n-hop,
+                                detrend='constant',scaling='density',mode='psd')
+    left=np.arange(len(t))*hop;right=left+n
+    clips=np.r_[0,np.cumsum(abs(x)>=.999)]
+    absolute=t+read_first/fs+proxy_offset
+    full=(absolute-n/(2*fs)>=lo-1e-9)&(absolute+n/(2*fs)<=hi+1e-9)
+    valid=full & (clips[right]-clips[left]==0) & (absolute-proxy_offset-n/(2*fs)>=config['audio']['exclude_startup_s'])
+    if not valid.any():raise ValueError('No valid full source-review frames')
+    return freq,absolute[full],psd[:,full],valid[full]
+
+
+def review_sources(config_path,run_id=None):
+    """RF-B6.3: finer source characterization from fixed F7 windows only."""
+    config=json.loads(config_path.read_text(encoding='utf-8'));cfg=config['source_review']
+    base=ROOT/'output/studies'/STUDY.name;parent=(base/cfg['parent_interval_run']).resolve()
+    if parent.parent!=base.resolve():raise ValueError('Parent outside study')
+    parent_meta=json.loads((parent/'run.json').read_text())
+    if parent_meta['status']!='complete':raise ValueError('Incomplete interval parent')
+    # Conditions are updated for interpretation; F7 windows and its annotations remain immutable.
+    with (parent/'intervals.csv').open(newline='',encoding='utf-8') as handle:
+        windows=[r for r in csv.DictReader(handle) if r['role']=='summary_candidate' or r['interval'] in ('start_transition','end_transition')]
+    parent_comparison=json.loads((parent/'comparison.json').read_text())['sessions']
+    manifests=[verify_inputs(g) for g in config['input_groups'] if set(g['sessions']) & {r['session_id'] for r in windows}]
+    annotations=ROOT/config['annotations'];catalog=ROOT/'docs/sessions.csv'
+    inputs=[parent/n for n in ('run.json','intervals.csv','comparison.json')]+manifests+[annotations,catalog]
+    raw_paths=sorted({ROOT/r['file'] for r in windows})
+    for p in raw_paths:
+        if not p.resolve().is_relative_to(ROOT/'raw_logs/pi_sessions'):raise ValueError('Invalid raw path')
+    input_hashes={p.relative_to(ROOT).as_posix():digest(p) for p in inputs+raw_paths}
+    run_id=run_id or datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'_'+uuid.uuid4().hex[:8]
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}',run_id):raise ValueError('Invalid run ID')
+    out=base/run_id;out.mkdir(exist_ok=False);(out/'source').mkdir()
+    sources=[STUDY/'analyze.py',Path(__file__)]
+    for p in sources+[annotations,catalog]:shutil.copyfile(p,out/'source'/p.name)
+    provenance=dict(study_id=STUDY.name,run_id=run_id,status='running',created_utc=datetime.now(timezone.utc).isoformat(),
+        tasks=['RF-B6.3'],supports=['RF-B4.4','RF-B6.2','RF-D2.1','RF-D2.2'],parent_run=cfg['parent_interval_run'],
+        config=config,config_sha256=digest(config_path),input_hashes=input_hashes,
+        sources={p.relative_to(ROOT).as_posix():digest(p) for p in sources},
+        python=platform.python_version(),packages={n:importlib.metadata.version(n) for n in ['numpy','scipy','matplotlib']},
+        git_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        raw_hashes_verified_before=True,scope='Original-audio selected windows; descriptive source candidates; no noise-removal trial',
+        timing='RODE file time; I2S launch proxy only. Fine numerical resolution is not event certainty or loss correction.')
+    dump(out/'run.json',provenance)
+    temp=tempfile.TemporaryDirectory(prefix='sensor-source-plots-');os.environ['MPLCONFIGDIR']=temp.name
+    try:
+        rows=[];result={};plot_data={}
+        for r in windows:
+            label,mic,name=r['label'],r['microphone'],r['interval'];old=parent_comparison[label]['audio'][mic];q=old['quality']
+            lo,hi=float(r['rode_axis_start_s']),float(r['rode_axis_end_s']);offset=old['mic_file_time_to_rode_axis_add_s']
+            print(f'{label}/{mic}/{name}',flush=True)
+            freq,t,p,valid=source_window(ROOT/'raw_logs/pi_sessions'/r['session_id'],mic,lo,hi,offset,q,config)
+            features=source_band_features(p,freq,cfg)
+            domain=(freq>=10600)&(freq<=11400);low=(freq>=180)&(freq<280);tone=(freq>=cfg['tone_band_hz'][0])&(freq<cfg['tone_band_hz'][1])
+            mean=p[:,valid].mean(axis=1)
+            summary=dict(source=r,valid_frames=int(valid.sum()),excluded_frames=int((~valid).sum()),
+                metrics={k:dict(zip(('p10','median','p90'),map(float,np.percentile(x[valid],[10,50,90])))) for k,x in features.items()},
+                rumble_peak_hz=float(freq[low][np.argmax(mean[low])]),tone_band_peak_hz=float(freq[tone][np.argmax(mean[tone])]),
+                detail_frequency_hz=freq[domain].tolist(),detail_mean_psd=mean[domain].tolist(),
+                limitations='Peak location alone is not tone presence; local contrast is relative PSD density, not food SNR. Overlapping frames are not independent trials.')
+            result.setdefault(label,{}).setdefault(mic,{})[name]=summary
+            for i,stamp in enumerate(t):
+                rows.append(dict(label=label,session_id=r['session_id'],microphone=mic,interval=name,
+                    rode_axis_center_s=float(stamp),mic_file_center_s=float(stamp-offset),valid=int(valid[i]),
+                    capture_loss_flag=int(q['capture_errors']),**{k:float(v[i]) for k,v in features.items()}))
+            plot_data[label,mic,name]=(t,features,valid)
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        from scipy.ndimage import median_filter
+        labels=config['interval_review']['labels'];mics=('rode','i2s')
+        fig,axes=plt.subplots(4,2,figsize=(15,12),layout='constrained',sharex=True,sharey=True)
+        tf,taxes=plt.subplots(4,2,figsize=(15,12),layout='constrained',sharey=True)
+        styles={'tone_local_contrast_db':('#8255aa','Narrow tone / neighboring spectrum'),
+                'broad_dbfs':('#cf592f','4-16kHz change from near background'),
+                'rumble_dbfs':('#207990','180-280Hz change from near background')}
+        for i,label in enumerate(labels):
+            start,end=parent_comparison[label]['rode_heating_bounds_s']
+            for j,mic in enumerate(mics):
+                for name in ('background_near','heating_early','heating_middle','heating_late','post'):
+                    v=result[label][mic][name]
+                    axes[i,j].plot(v['detail_frequency_hz'],10*np.log10(np.maximum(v['detail_mean_psd'],1e-30)),label=name.replace('_',' '))
+                axes[i,j].set_title(f'{label} / {mic.upper()}');axes[i,j].set_xlabel('Frequency, Hz');axes[i,j].set_ylabel('Mean PSD, dBFS/Hz');axes[i,j].grid(alpha=.2)
+                baseline=result[label][mic]['background_near']['metrics']
+                for name in result[label][mic]:
+                    if name=='background_earlier':continue
+                    t,features,valid=plot_data[label,mic,name]
+                    for metric,(color,title) in styles.items():
+                        values=median_filter(features[metric],size=cfg['display_median_frames'],mode='nearest')
+                        if metric!='tone_local_contrast_db':values=values-baseline[metric]['median']
+                        values=np.where(valid,values,np.nan)
+                        taxes[i,j].plot(t-start,values,color=color,lw=.8,label=title if name=='background_near' else None)
+                for at in (0,end-start):taxes[i,j].axvline(at,color='#555',ls='--',lw=.8)
+                taxes[i,j].axhline(0,color='#aaa',lw=.7);taxes[i,j].set_title(f'{label} / {mic.upper()}');taxes[i,j].set_xlabel('Seconds from human heating start; gaps are unsampled windows');taxes[i,j].set_ylabel('dB (definitions in legend)');taxes[i,j].grid(alpha=.15)
+        axes[0,0].legend(fontsize=8);taxes[0,0].legend(fontsize=7,loc='upper left')
+        fig.suptitle('Predeclared near-11kHz candidate: finer spectra before, during and after heating\n5.859Hz bins; same scales; a local peak does not identify its physical source')
+        tf.suptitle('Selected source-review windows with onset/removal context\nDisplay median ~1s; numerical curves retained; C3/C4 gaps prevent precise stream synchronization')
+        fig.savefig(out/'tone_spectra.png',dpi=150);tf.savefig(out/'source_trajectories.png',dpi=150);plt.close(fig);plt.close(tf)
+        csv_write(out/'source_features.csv',rows)
+        dump(out/'summary.json',dict(method=cfg,sessions=result,frame_seconds=cfg['nperseg']/48000,hop_seconds=cfg['hop']/48000,
+            interpretation='Fixed bands probe F7 candidates. C4/C5 same-dish primary comparison; drying and induction attribution remain hypotheses. No sensor or burned-stage classifier.'))
+        for name,expected in input_hashes.items():
+            if digest(ROOT/name)!=expected:raise ValueError('Source input changed during processing')
+        provenance.update(status='complete',consumed_raw_hashes_verified_after=True,feature_rows=len(rows),
+            artifacts=sorted(p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()))
+        dump(out/'run.json',provenance);print(json.dumps({'status':'complete','output':str(out),'rows':len(rows)}),flush=True)
+    except Exception as exc:
+        provenance.update(status='failed',error=repr(exc));dump(out/'run.json',provenance);raise
+    finally:temp.cleanup()
+    return out
+
+
 def run(config_path,run_id=None):
     config=json.loads(config_path.read_text())
     manifests=[verify_inputs(g) for g in config['input_groups']]
