@@ -41,7 +41,7 @@
         "run_id": "rig_20260909_142638_d4711735",
         "remote_path": "/home/valle/Documents/cooking_arm/logs/session_20260909_142638",
         "audio_duration_s": 509.625,
-        "cooking_at_recording_start": "Recording began shortly before cooking started; explicitly confirmed by user in September9 correction",
+        "cooking_at_recording_start": "Capture preceded heating; September10 user listening identifies heating boundaries on this session audio_usb.wav axis; see ../../docs/session_events.csv and README.md#human-labelled-heating-intervals-and-sound-sources",
         "rode_gain_db": 12,
         "validation_report": "../../output/operations/control/rig_20260909_142638_d4711735/validation_on_pi.json",
         "pot_distance": "Same nearby pot used in all September9 sessions except session2; explicitly confirmed by user",
@@ -65,7 +65,7 @@
         "remote_path": "/home/valle/Documents/cooking_arm/logs/session_20260909_144641",
         "audio_duration_s": 491.5,
         "rode_gain_db": 12,
-        "cooking_at_recording_start": "Recording began shortly before cooking started; explicitly confirmed by user in September9 correction",
+        "cooking_at_recording_start": "Capture preceded heating; September10 user listening identifies heating boundaries on this session audio_usb.wav axis; see ../../docs/session_events.csv and README.md#human-labelled-heating-intervals-and-sound-sources",
         "pot_distance": "Same nearby pot used in all September9 sessions except session2; explicitly confirmed by user",
         "validation_report": "../../output/operations/control/rig_20260909_144641_90d74924/validation_on_pi.json",
         "saved_data_status": "Preserved/synced, recorder and generic validator exit1; needs review, not clean seven-stream capture",
@@ -79,7 +79,7 @@
         "remote_path": "/home/valle/Documents/cooking_arm/logs/session_20260909_145805",
         "audio_duration_s": 421.625,
         "rode_gain_db": 12,
-        "cooking_at_recording_start": "Recording began shortly before cooking started; explicitly confirmed by user in September9 correction",
+        "cooking_at_recording_start": "Capture preceded heating; September10 user listening identifies heating boundaries on this session audio_usb.wav axis; see ../../docs/session_events.csv and README.md#human-labelled-heating-intervals-and-sound-sources",
         "pot_distance": "Same nearby pot used in all September9 sessions except session2; explicitly confirmed by user",
         "validation_report": "../../output/operations/control/rig_20260909_145805_a6301242/validation_on_pi.json",
         "saved_data_status": "Preserved/synced; recorder and validator exit1 due audio overruns; not clean seven-stream capture",
@@ -94,7 +94,7 @@
         "audio_duration_s": 429.625,
         "i2s_audio_duration_s": 429.5,
         "rode_gain_db": 12,
-        "cooking_at_recording_start": "Recording began shortly before cooking started; explicitly confirmed by user in September9 correction",
+        "cooking_at_recording_start": "Capture preceded heating; September10 user listening identifies heating boundaries on this session audio_usb.wav axis; see ../../docs/session_events.csv and README.md#human-labelled-heating-intervals-and-sound-sources",
         "pot_distance": "Same nearby pot used in all September9 sessions except session2; explicitly confirmed by user",
         "validation_report": "../../output/operations/control/rig_20260909_151313_c77e65e5/validation_on_pi.json",
         "saved_data_status": "Stopped and synced; recorder/validator exit0, all seven file/basic-signal checks passed",
@@ -120,21 +120,40 @@
       "distance_comparison_reference": "Other September9 cooking sessions used the same nearby pot; session2 was farther from the rig",
       "recipe_and_stage_times": "not specified",
       "camera_scope": "User confirmed cameras were not placed for these five cooking recordings and requested omitting vision files from the USB copy. RGB camera_frames and thermal mlx90640.npz excluded from transfer; complete originals remain on Pi.",
-      "burning_context_source": "../../docs/session_events.csv; September9 user confirmation: non-burning1/2/5, burning4 with estimated60-120s onset; session3 unknown",
+      "burning_context_source": "../../docs/session_events.csv; current September10 revision: C4 burning about3s after heating start97s, nominal RODE100s, attributed by user to no oil. Earlier60-120s estimate superseded. C1/C2/C5 non-burning; C3 unknown.",
       "start_timing_clarification": {
         "source": "User September10 follow-up about next steps and recording timing",
         "sequence": "For C1/C3/C4/C5: SSH capture start; user reads ready notification later; user tells robot owner to initiate cooking. Delays differ by session; exact offsets unknown. C2 capture began mid-cooking.",
         "observed_events": "../../docs/session_events.csv",
         "method_and_limits": "README.md#recording-time-and-cooking-progress"
+      },
+      "listening_observations": {
+        "source": "User September10 after listening to C1/C3/C4/C5 full original RODE recordings; RF-B5.2",
+        "event_owner": "../../docs/session_events.csv",
+        "interpretation": "README.md#human-labelled-heating-intervals-and-sound-sources",
+        "time_basis": "Each source audio_usb.wav starts at zero; boundaries human identified; precision unspecified; not sample-synchronized sensor time",
+        "definition": "Filled pot on induction field with power starting until robot arm removes pot; interpreted by human listening, not measured induction power",
+        "scope": "Three reported sources: roughly persistent robot/AC/ventilation, high-pitched induction tone, and cooking sounds; separate metal handling events before/at/after heating. Background reference and tone suppression are hypotheses awaiting evaluation."
+      },
+      "burning_clarification": {
+        "source": "User September10 clarification in response to burn-time origin question",
+        "approx_seconds_after_reported_heating_start": 3,
+        "nominal_rode_file_seconds": 100,
+        "precision": "Approximate human recollection; no numerical uncertainty supplied; not sensor-synchronized ground truth",
+        "condition": "No oil in C4 pot; user attributes rapid burning to this rather than excessive heat or time",
+        "comparison_limit": "Comparison-session oil conditions unspecified; no-oil effects may confound a burn-specific signal",
+        "event_owner": "../../docs/session_events.csv; old estimate explicitly superseded"
       }
     },
     "comparison_constraints": [
-      "Sessions1,3,4,5 began shortly before cooking; locate each actual onset before selecting its pre-cooking lead-in. Session2 began mid-cooking and has no captured onset: its opening is not a no-cooking baseline.",
+      "C1/C3/C4/C5 now have human-labelled RODE file-time heating intervals in the shared event table; earlier shortly-before wording is superseded for timing. Screen pre-heating portions for suitable robot-background references. C2 began mid-cooking and has no captured onset.",
       "Only session2 used the farther pot. Sessions1,3,4,5 used the same nearby pot; keep session2 geometry distinct when comparing sound or gas/particle response.",
-      "Exact delay, lead-in duration and distances remain unknown; do not invent numeric offsets or equate recording start with cooking onset.",
+      "Human file-time boundaries are available; precision, per-stream time mapping and distances remain uncertain. Do not treat them as exact telemetry or copy RODE offsets directly onto I2S/sensor timestamps.",
       "Power-bank undervoltage risk and per-session capture faults remain separate from the corrected timing/geometry. Same12dB gain does not establish stable power.",
       "September8 references had different cooling histories and cameras not set up; preserve their existing limitations.",
-      "September10 clarification: recording elapsed time is not shared cooking progress. Use verified equivalent event anchors or justified stage/within-session intervals with uncertainty; no forced peak alignment. C4 burn-time origin remains unconfirmed. See README.md#recording-time-and-cooking-progress."
+      "September10 clarification: recording elapsed time is not shared cooking progress. Use verified equivalent event anchors or justified stage/within-session intervals with uncertainty; no forced peak alignment. C4 burn estimate now revised to about3s after heating; earlier estimate superseded. See README.md#recording-time-and-cooking-progress.",
+      "RF-B5.2: induction tone reportedly begins with heating and may confound first-pass high-frequency differences. Pre-heating robot noise does not contain a verified induction-on reference; separate stage, source and burn claims.",
+      "C4 is a human-reported no-oil burning case, not a confirmed excess-heat/prolonged-cooking case. No-oil sound differences and induction-on may confound burn attribution; comparator oil conditions and precise burn onset remain unmeasured."
     ],
     "imaging_in_scope": false,
     "usb_transfer": {
@@ -162,12 +181,12 @@
     "event_annotations": "../../docs/session_events.csv",
     "feasibility_plan": "../../plans/robot_feasibility_backlog.md",
     "working_analysis": {
-      "execution_status": "Paused after first pass at user request; documentation/planning only until asked to resume analysis",
+      "execution_status": "September10 human RODE listening observations recorded (RF-B5.2); next refine usable intervals/source attribution and comparison basis RF-B4.2/RF-B4.3. Broader analysis/preprocessing remains paused.",
       "config": "feasibility.json",
       "run": "../../output/studies/robot-baseline/feasibility-20260909/run.json",
       "findings": "README.md#working-findings-and-decisions",
       "backlog": "../../plans/robot_feasibility_backlog.md",
-      "status": "Preliminary numerical/visual review; listening and source attribution pending; no final result selected",
+      "status": "Human heating boundaries and sound-category report available; food-specific separation and burning comparisons remain unvalidated; no final result selected",
       "review_corrections": "Original run retains its original source/config. Future code excludes startup and near-full-scale audio frames from summaries and disables optional noise trials by default. F1 identifies the affected C1 I2S frame.",
       "task_mapping": "README.md#run-evidence-and-backlog-mapping",
       "research_register": "README.md#research-and-preprocessing-decisions",
@@ -177,7 +196,7 @@
         "RF-B6"
       ],
       "environmental_research_prerequisite": "RF-A7 before RF-C3 interpretation",
-      "timing_review": "README.md#recording-time-and-cooking-progress; RF-A6.1 context recorded; RF-B4.1-RF-B4.3/RF-B5 anchor review pending. Original run annotations remain unchanged."
+      "timing_review": "README.md#human-labelled-heating-intervals-and-sound-sources; human RODE heating bounds and revised C4 burn estimate recorded; capture-loss/stream mapping and reference selection remain open. Original run annotations unchanged."
     }
   }
 }

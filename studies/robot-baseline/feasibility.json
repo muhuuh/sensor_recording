@@ -26,6 +26,6 @@
   },
   "sensors": {"opening_reference_s":[5,30],"warmup_flag_s":30,"rolling_median_s":15,"slope_s":30,"max_age_s":{"bme680":2.5,"pms5003":3.0,"scd4x":10.0}},
   "comparison_windows_s": [[5,30],[30,60],[60,120],[120,180],[180,240],[240,360]],
-  "window_interpretation": "Recording-elapsed screening only; variable SSH notification and human robot-start delays mean equal seconds are not equal cooking progress. C2 starts mid-cooking. Event/stage review RF-B4/RF-B5 remains pending; no numeric offsets applied. C4 burning estimated60-120s with unconfirmed recording-versus-cooking time origin; early browning may precede it. C1/C2/C5 reported non-burning; C3 unknown. No initial window is assumed cooking-free. See README.md#recording-time-and-cooking-progress.",
+  "window_interpretation": "Historical recording-elapsed screening windows, not accepted stage-matched intervals. Human RODE heating bounds and revised C4 burn label are in docs/session_events.csv: C4 nominal burn100s (heating97s plus about3s), no oil; earlier60-120s recollection superseded. No stream-time offsets or new intervals have been applied to this configuration. C1/C2/C5 reported non-burning; C3 unknown; C2 began mid-cooking. Induction-on and oil absence can confound food/burn attribution. See README.md#human-labelled-heating-intervals-and-sound-sources.",
   "historical_code": {"path":"C:/Users/valen/Documents/Code/cooking/scripts/data/cookprep.py","sha256":"de70d7f2a60c24c0b797814348f3b3678e762a004cc7329f3edf355d7832bbdb","use":"Reviewed for methods only; never imported or executed"}
 }

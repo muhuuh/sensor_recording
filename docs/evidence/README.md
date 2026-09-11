@@ -14,6 +14,8 @@ Start here to find retained hardware/software verification by topic. Scientific 
 
 Current: seven-stream short captures pass; power-bank undervoltage and automatic clock synchronization remain unresolved. Latest operating state and routine preparation reports belong to the [current handoff](../scratchpads/rig_readiness_scratchpad.md#current-handoff).
 
+The separate [Codex repository connection incident](../scratchpads/rig_readiness_scratchpad.md#codex-repository-association-diagnosis---2026-09-08), task RR-CODEX, records the desktop-account Git ownership failure, exact-path trust fix and pending guarded removal of the historical cooking attachment. App-recovery backups/helpers stay outside this repository; its handoff identifies their location and verification status.
+
 | Package | Question and result | Scope / next source |
 | --- | --- | --- |
 | [September 6 migration](rig-readiness/2026-09-06-migration/README.md) | Does the new project preserve the operating workflow? Local/read-only migration checks passed | Inherited six-stream data is historical; later integration below supersedes stream count |

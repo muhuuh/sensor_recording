@@ -31,6 +31,8 @@ Use **one** [session event table](docs/session_events.csv), owned by the session
 
 Human recollection and independently reviewed observations must remain distinguishable from algorithm predictions. Predictions, quality masks, extracted features, audio excerpts and processed audio belong to the analysis run in `output/studies/`, with source session/time references and method provenance. A sensor peak alone is not a confirmed burning label, and an unlabelled interval is not automatically normal cooking. Audio loss and clock offsets must be considered before aligning events across streams.
 
+When a human revises an event, retain the old row with an event name ending `_superseded`, a dated reason and a pointer to its replacement. Such rows are history and must be excluded from current label selection. The replacement states its own source/time basis and uncertainty; equal start/end bounds can denote an approximate nominal point, not proof of exact timing. Preserve existing run annotation snapshots when the current event table changes.
+
 ### Which script does what
 
 Keep the Windows/Pi split: Windows commands control the existing Pi installation over SSH; `rasp_pi/` contains source executed there. No Pi directory or identity was renamed.

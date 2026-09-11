@@ -1,6 +1,6 @@
 # Rig readiness
 
-Updated: 2026-09-09. Status: active. [Current handoff](../docs/scratchpads/rig_readiness_scratchpad.md#current-handoff).
+Updated: 2026-09-10. Status: active. [Current handoff](../docs/scratchpads/rig_readiness_scratchpad.md#current-handoff).
 
 ## Outcome
 
@@ -28,7 +28,14 @@ Reliable seven-stream recording with the human controlling the real cooking sess
 - [ ] Resolve automatic clock/gain persistence or retain explicit startup checks as the operating requirement.
 - [ ] Establish full-cycle endurance and physical/listening suitability; camera setup was outside the first baseline, so evaluate only when actually mounted/used.
 - [ ] Review humidity disagreement/calibration and thermal1Hz vs4Hz target when the research question needs them.
-- [ ] Verify the earlier Codex project-root repair after app restart; exact continuation is in the scratchpad.
+- [ ] RR-CODEX: repair the recurring Codex Git target, authorized September10. Prerequisite: compare Git under the sandbox and actual desktop account, inspect project roots/task assignments and preserve backups. Deliverable: only sensor_recording/main/muhuuh/sensor_recording appears for this project, with persistent configuration and visible Environment confirmation. Both ownership rejection and the old attachment require repair. [Investigation](../docs/scratchpads/rig_readiness_scratchpad.md#codex-repository-association-diagnosis---2026-09-08).
+  - [x] September10: local checkout clean on main with canonical fetch/push origin; saved global JSON again contains cooking as the second project root. User reports recurrence after full restarts; earlier repair is not accepted as complete.
+  - [x] September10: reproduce Git's dubious-ownership rejection as valen; .git is owned by CodexSandboxOffline. Back up user Git configuration and app state, then add only this checkout to valen's global safe.directory. Git recognizes main and canonical fetch/push remote; the running app now lists Sensor_recording as a Git project. No app-state rewrite/restart, branch change or commit/push was needed.
+  - [x] September10: canonical GitHub main is readable through normal Windows Git. Eight task assignments are preserved. User screenshot confirms sensor_recording now appears, alongside stale cooking; UI acceptance has not passed.
+  - [x] Prepare and dry-run guarded one-time removal while Codex is stopped: remove cooking only from this project's roots and one inherited task's writable roots, preserve every other JSON value and all task assignments, assert existing SQLite root is correct, back up latest state and update both primary/fallback JSON atomically. Self-tests pass under sandbox and desktop user; helper itself lives with the local app-recovery backup, not as a maintained rig command.
+  - [x] Rearm helper on user request September10 at09:35 Europe/Berlin: first attempt expired without changes; no duplicate process; unchanged helper preflight passed and fresh WAITING_FOR_CODEX_EXIT confirmed. Current30-minute window ends about10:05. No attachment mutation yet.
+  - [ ] User explicitly delegated app closure September10; Codex prepares guarded delayed stop of the exact desktop writer, preserving the waiting helper. Helper then applies repair, reopens and checks persistence. Verify closure/repair markers and visible Environment shows only sensor_recording/main/canonical origin. Do not mark complete from a launched helper alone.
+  - [x] September10 completion review of work performed:64 local regression checks, helper dry-runs, exact Git-config diff and git diff --check pass; navigation and affected footprint reviewed. Actual attachment installation/post-restart/UI acceptance remain pending. No commit/push test is authorized.
 
 ## Completed foundation
 
